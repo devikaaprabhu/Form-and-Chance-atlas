@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Form &amp; Chance — A Sculptural Atlas of Bivariate Distributions</title>
+  <meta name="author" content="Devika A Prabhu — 1st Year M.Sc. Statistics with Data Science, Rajagiri College of Social Sciences" />
+
+  <!-- Google Fonts: Fraunces, DM Sans, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 (Custom damped spherical OrbitControls built directly in JS) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- MathJax 3 SVG -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      svg: { fontCache: 'global' },
+      startup: { typeset: false }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    :root {
+      --bg: #F5F1E8;
+      --surface: #FAF7F0;
+      --surface-alt: #EAE3D5;
+      --ink: #1F1C18;
+      --ink-muted: #5F584E;
+      --rule: #D6CEBE;
+      --rule-strong: #C2B8A6;
+      --accent: #216B7D;
+      --stage-bg: #EAE3D5;
+      --panel-glass: rgba(245, 241, 232, 0.90);
+      --grain-op: 0.03;
+      --shadow: 0 20px 52px rgba(29, 27, 24, 0.08);
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      --nav-h: 58px;
+    }
+
+    body.gallery-night {
+      --bg: #121110;
+      --surface: #1A1816;
+      --surface-alt: #24211E;
+      --ink: #EFEAE0;
+      --ink-muted: #A49B8E;
+      --rule: #2F2B26;
+      --rule-strong: #474139;
+      --stage-bg: #151412;
+      --panel-glass: rgba(18, 17, 16, 0.90);
+      --grain-op: 0.045;
+      --shadow: 0 20px 52px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.3s ease;
+    }
+
+    /* Subtle procedural SVG paper-grain overlay */
+    body::after {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+      opacity: var(--grain-op);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--rule-strong); border-radius: 999px; }
+
+    /* ==================== TOP STICKY NAVIGATION ==================== */
+    #topNav {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h); z-index: 500;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 clamp(14px, 2.5vw, 30px);
+      background: var(--panel-glass);
+      border-bottom: 1px solid var(--rule);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      transition: opacity 0.28s ease, transform 0.28s ease, background-color 0.3s ease;
+    }
+    #topNav.hidden-on-hero {
+      opacity: 0; pointer-events: none; transform: translateY(-100%);
+    }
+
+    .brand-btn {
+      display: inline-flex; align-items: baseline; gap: 8px;
+      background: none; border: none; padding: 4px 0; cursor: pointer; color: var(--ink);
+      white-space: nowrap;
+    }
+    .brand-btn .brand-serif {
+      font-family: var(--font-serif); font-style: italic; font-weight: 500;
+      font-size: 1.24rem; letter-spacing: -0.02em;
+    }
+    .brand-btn .brand-sub {
+      font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--ink-muted);
+    }
+
+    .nav-tabs {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 3px; border-radius: 999px;
+      border: 1px solid var(--rule); background: var(--surface);
+    }
+    .nav-tab {
+      font-family: var(--font-sans); font-size: 0.78rem; font-weight: 500;
+      padding: 5px 14px; border-radius: 999px; border: none;
+      background: transparent; color: var(--ink-muted); cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active { background: var(--ink); color: var(--bg); }
+
+    .nav-right { display: flex; align-items: center; gap: 6px; }
+    .plate-select {
+      font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink);
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 999px;
+      padding: 5px 28px 5px 12px; max-width: 215px; cursor: pointer; outline: none;
+      appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235F584E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 9px center;
+    }
+    .plate-select:hover, .plate-select:focus { border-color: var(--ink); }
+    .plate-select option { background: var(--surface); color: var(--ink); }
+
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 999px;
+      border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .icon-btn:hover { border-color: var(--ink); background: var(--surface-alt); }
+
+    .theme-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
+      font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.04em;
+      cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
+    }
+    .theme-pill:hover { border-color: var(--ink); }
+
+    .app-view { display: none; width: 100%; }
+    .app-view.active { display: block; }
+
+    /* ==================== 1. FULL-VIEWPORT LIVING 3D HERO ==================== */
+    #heroView {
+      position: relative; height: 100vh; min-height: 620px; overflow: hidden;
+      background: radial-gradient(circle at 66% 42%, var(--stage-bg) 0%, var(--bg) 72%);
+    }
+    #heroCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none;
+    }
+    #heroCanvas:active { cursor: grabbing; }
+
+    .hero-top-right {
+      position: absolute; top: 20px; right: clamp(16px, 3vw, 40px); z-index: 30;
+    }
+
+    .hero-overlay {
+      position: absolute; left: clamp(22px, 5vw, 76px); top: 43%; transform: translateY(-50%);
+      max-width: 470px; z-index: 20; pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--ink-muted); margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: var(--font-serif); font-style: italic; font-weight: 400;
+      font-size: clamp(3.4rem, 7vw, 6rem); line-height: 0.92; letter-spacing: -0.03em;
+      margin: 0 0 14px 0; color: var(--ink);
+    }
+    .hero-subtitle {
+      font-family: var(--font-serif); font-style: italic; font-size: clamp(1.02rem, 1.5vw, 1.24rem);
+      line-height: 1.45; color: var(--ink-muted); margin: 0 0 18px 0; max-width: 390px;
+    }
+    .hero-credit {
+      margin: 0 0 22px 0;
+      padding: 3px 0 3px 13px;
+      border-left: 2px solid var(--accent);
+      max-width: 410px;
+      pointer-events: auto;
+    }
+    .hero-credit-label {
+      font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--ink-muted); margin: 0 0 3px 0;
+    }
+    .hero-credit-name {
+      font-family: var(--font-serif); font-weight: 500;
+      font-size: clamp(0.98rem, 1.35vw, 1.12rem); line-height: 1.25;
+      color: var(--ink); margin: 0 0 2px 0;
+    }
+    .hero-credit-meta {
+      font-family: var(--font-sans); font-size: 0.8rem; line-height: 1.42;
+      color: var(--ink-muted); margin: 0;
+    }
+    .hero-credit-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 7px; padding-bottom: 1px;
+      font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em;
+      color: var(--ink); text-decoration: none;
+      border-bottom: 1px solid var(--rule-strong);
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .hero-credit-link:hover,
+    .hero-credit-link:focus-visible {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      outline: none;
+    }
+    .hero-credit-link svg {
+      flex-shrink: 0;
+    }
+    .hero-actions {
+      pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 26px; border-radius: 999px;
+      border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+      font-family: var(--font-sans); font-size: 0.88rem; font-weight: 500;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .hero-cta:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-1px); }
+    .hero-link {
+      background: none; border: none; border-bottom: 1px solid var(--rule-strong);
+      padding: 4px 2px; font-family: var(--font-sans); font-size: 0.85rem;
+      color: var(--ink-muted); cursor: pointer; transition: all 0.18s ease;
+    }
+    .hero-link:hover { color: var(--ink); border-color: var(--ink); }
+
+    .hero-filmstrip {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
+      padding: 12px clamp(16px, 3vw, 40px) 16px;
+      border-top: 1px solid var(--rule);
+      background: var(--panel-glass);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: flex; gap: 12px; overflow-x: auto;
+    }
+    .film-card {
+      flex: 0 0 auto; width: 128px; background: none; border: none; padding: 0;
+      text-align: left; cursor: pointer; color: var(--ink);
+      display: flex; flex-direction: column; gap: 5px;
+      transition: transform 0.22s ease;
+    }
+    .film-card:hover { transform: translateY(-3px); }
+    .film-card canvas {
+      width: 128px; height: 70px; display: block; border-radius: 4px;
+      border: 1px solid var(--rule-strong); background: var(--stage-bg);
+      transition: border-color 0.2s ease;
+    }
+    .film-card:hover canvas, .film-card.active canvas {
+      border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink);
+    }
+    .film-label {
+      display: flex; align-items: baseline; gap: 5px; white-space: nowrap; overflow: hidden;
+    }
+    .film-num { font-family: var(--font-mono); font-size: 0.62rem; color: var(--ink-muted); }
+    .film-name {
+      font-family: var(--font-serif); font-style: italic; font-size: 0.78rem;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ==================== 2. STUDIO VIEW ==================== */
+    #studioView { padding-top: var(--nav-h); min-height: 100vh; }
+
+    /* Editorial Intro Band AT THE TOP */
+    .intro-band {
+      max-width: 1560px; margin: 0 auto;
+      padding: clamp(22px, 3vw, 34px) clamp(16px, 3vw, 36px);
+      display: grid; grid-template-columns: 1.38fr 1fr; gap: clamp(20px, 3vw, 48px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .intro-left { display: flex; flex-direction: column; gap: 8px; }
+    .intro-eyebrow {
+      font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--ink-muted);
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .palette-bar {
+      width: 56px; height: 7px; border-radius: 999px; display: inline-block;
+      border: 1px solid rgba(31, 28, 24, 0.18);
+    }
+    .intro-title {
+      font-family: var(--font-serif); font-weight: 400; font-style: italic;
+      font-size: clamp(2.1rem, 3.6vw, 3.05rem); line-height: 1.02;
+      letter-spacing: -0.025em; margin: 2px 0 0 0; color: var(--ink);
+    }
+    .intro-sub {
+      font-family: var(--font-serif); font-style: italic; font-size: 0.96rem;
+      color: var(--accent); margin: 0;
+    }
+    .intro-desc {
+      font-size: 0.94rem; line-height: 1.62; color: var(--ink);
+      margin: 4px 0 0 0; max-width: 68ch;
+    }
+    .intro-right {
+      border-left: 1px solid var(--rule); padding-left: clamp(20px, 3vw, 38px);
+      display: flex; flex-direction: column; justify-content: center; gap: 11px;
+    }
+    .micro-label {
+      font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--ink-muted); margin: 0;
+    }
+    .app-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .app-item { display: flex; align-items: flex-start; gap: 10px; font-size: 0.85rem; line-height: 1.46; }
+    .app-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+      margin-top: 6px; flex-shrink: 0;
+    }
+    .app-item strong { color: var(--ink); font-weight: 600; }
+    .app-item span { color: var(--ink-muted); }
+
+    /* Main Interactive Workspace (68% Stage / 32% Rail) */
+    .studio-workspace {
+      max-width: 1560px; margin: 0 auto;
+      padding: 20px clamp(16px, 3vw, 36px) 28px;
+      display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(300px, 1fr);
+      gap: 24px; align-items: start;
+    }
+    .stage-card {
+      position: relative; width: 100%; height: 540px;
+      background: var(--stage-bg); border: 1px solid var(--rule-strong);
+      border-radius: 6px; overflow: hidden;
+    }
+    #studioCanvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    #studioCanvas:active { cursor: grabbing; }
+
+    .stage-tl {
+      position: absolute; top: 14px; left: 14px; z-index: 15;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .seg-group {
+      display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+      border-radius: 999px; background: var(--panel-glass);
+      border: 1px solid var(--rule); backdrop-filter: blur(8px);
+    }
+    .seg-btn {
+      font-family: var(--font-sans); font-size: 0.72rem; font-weight: 500;
+      padding: 5px 11px; border-radius: 999px; border: none;
+      background: transparent; color: var(--ink-muted); cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { background: var(--ink); color: var(--bg); }
+
+    .stage-tr {
+      position: absolute; top: 14px; right: 14px; z-index: 15;
+      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 58%;
+    }
+    .hud-pill {
+      font-family: var(--font-sans); font-size: 0.72rem; font-weight: 500;
+      padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--rule); background: var(--panel-glass); color: var(--ink);
+      backdrop-filter: blur(8px); cursor: pointer; white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .hud-pill:hover { border-color: var(--ink); }
+    .hud-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .stage-bottom-strip {
+      position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 15;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px; pointer-events: none;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .readout-pill {
+      font-family: var(--font-mono); font-size: 0.67rem;
+      color: var(--ink); background: var(--panel-glass);
+      border: 1px solid var(--rule-strong); border-radius: 4px;
+      padding: 4px 8px; backdrop-filter: blur(8px);
+    }
+    .readout-pill.cap-warn {
+      border-color: #B45309; color: #92400E; background: rgba(254, 243, 199, 0.94);
+    }
+    body.gallery-night .readout-pill.cap-warn {
+      border-color: #D97706; color: #FCD34D; background: rgba(69, 26, 3, 0.88);
+    }
+
+    /* Right Rail */
+    .control-rail {
+      background: var(--surface); border: 1px solid var(--rule);
+      border-radius: 6px; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 15px;
+    }
+    .rail-sec { border-top: 1px solid var(--rule); padding-top: 14px; }
+    .rail-sec:first-child { border-top: none; padding-top: 0; }
+    .rail-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+    }
+    .text-btn {
+      font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.06em;
+      background: none; border: none; padding: 0; color: var(--accent); cursor: pointer;
+    }
+    .text-btn:hover { text-decoration: underline; }
+
+    .slider-list { display: flex; flex-direction: column; gap: 11px; }
+    .slider-row { display: flex; flex-direction: column; gap: 5px; }
+    .slider-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.78rem; }
+    .slider-top label { color: var(--ink); font-weight: 500; }
+    .slider-val { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); font-weight: 500; }
+
+    input[type="range"].hair-slider {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 2px;
+      background: var(--rule-strong); border-radius: 999px; outline: none; cursor: pointer;
+    }
+    input[type="range"].hair-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 13px; height: 13px;
+      border-radius: 50%; background: var(--accent);
+      border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); cursor: pointer;
+    }
+    input[type="range"].hair-slider::-moz-range-thumb {
+      width: 13px; height: 13px; border-radius: 50%; background: var(--accent);
+      border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); cursor: pointer;
+    }
+
+    .riso-wrap {
+      position: relative; width: 100%; aspect-ratio: 4 / 3;
+      border: 1px solid var(--rule-strong); border-radius: 4px;
+      overflow: hidden; cursor: crosshair; background: var(--stage-bg);
+      touch-action: none;
+    }
+    .riso-wrap canvas { width: 100%; height: 100%; display: block; }
+
+    .svg-plots-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+    .svg-plot-card { display: flex; flex-direction: column; gap: 3px; }
+    .svg-plot-label {
+      font-family: var(--font-mono); font-size: 0.61rem; color: var(--ink-muted);
+      display: flex; justify-content: space-between;
+    }
+    .svg-plot-card svg {
+      width: 100%; height: 68px; border: 1px solid var(--rule);
+      border-radius: 3px; background: var(--bg); display: block;
+    }
+    .svg-cond-card { margin-top: 8px; display: flex; flex-direction: column; gap: 3px; }
+    .svg-cond-card svg {
+      width: 100%; height: 74px; border: 1px solid var(--rule);
+      border-radius: 3px; background: var(--bg); display: block;
+    }
+
+    /* Editorial Monograph Tabs below stage */
+    .monograph-wrap {
+      max-width: 1560px; margin: 0 auto;
+      padding: 6px clamp(16px, 3vw, 36px) 64px;
+    }
+    .mono-tabs {
+      display: flex; flex-wrap: wrap; gap: 24px;
+      border-bottom: 1px solid var(--rule); margin-bottom: 22px;
+    }
+    .mono-tab {
+      font-family: var(--font-sans); font-size: 0.86rem; font-weight: 500;
+      padding: 0 0 10px 0; border: none; border-bottom: 2px solid transparent;
+      background: none; color: var(--ink-muted); cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mono-tab:hover { color: var(--ink); }
+    .mono-tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+    .formula-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .formula-card {
+      background: var(--surface); border: 1px solid var(--rule);
+      border-radius: 6px; padding: 16px 18px; overflow-x: auto;
+    }
+    .formula-card.full { grid-column: span 2; }
+    .formula-math { margin-top: 8px; font-size: 0.96rem; overflow-x: auto; }
+
+    .anatomy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 28px; }
+    .anatomy-item { border-top: 1px solid var(--rule); padding-top: 10px; }
+    .anatomy-k {
+      font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--ink-muted); margin-bottom: 5px;
+    }
+    .anatomy-v { font-size: 0.88rem; line-height: 1.56; color: var(--ink); }
+
+    .wild-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .wild-card {
+      background: var(--surface); border: 1px solid var(--rule);
+      border-radius: 6px; padding: 18px;
+    }
+    .wild-card h4 {
+      font-family: var(--font-serif); font-style: italic; font-weight: 500;
+      font-size: 1.08rem; margin: 0 0 8px 0; color: var(--ink);
+    }
+    .wild-card p { font-size: 0.86rem; line-height: 1.58; color: var(--ink-muted); margin: 0; }
+    .lineage-box { max-width: 900px; font-size: 0.94rem; line-height: 1.72; color: var(--ink); }
+
+    /* ==================== 3. EXHIBITION VIEW ==================== */
+    #exhibitionView {
+      padding: calc(var(--nav-h) + 32px) clamp(16px, 4vw, 56px) 72px;
+      max-width: 1480px; margin: 0 auto;
+    }
+    .exh-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); margin-bottom: 28px;
+    }
+    .exh-head h2 {
+      font-family: var(--font-serif); font-style: italic; font-weight: 400;
+      font-size: clamp(2.1rem, 4vw, 3.3rem); margin: 0; line-height: 1;
+    }
+    .exh-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(20px, 2.8vw, 34px); }
+    .exh-plate {
+      grid-column: span 6; display: flex; flex-direction: column;
+      background: var(--surface); border: 1px solid var(--rule);
+      border-radius: 6px; overflow: hidden; cursor: pointer;
+      text-align: left; padding: 0; color: var(--ink);
+      transition: transform 0.25s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+    .exh-plate.wide { grid-column: span 8; }
+    .exh-plate.narrow { grid-column: span 4; }
+    .exh-plate:hover { transform: translateY(-4px); border-color: var(--ink); box-shadow: var(--shadow); }
+    .exh-top { padding: 16px 18px 14px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 6px; }
+    .exh-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .exh-num { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-muted); }
+    .exh-title { font-family: var(--font-serif); font-style: italic; font-size: 1.32rem; color: var(--ink); }
+    .exh-desc { font-size: 0.82rem; line-height: 1.48; color: var(--ink-muted); margin: 0; }
+    .exh-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+    .exh-tag {
+      font-family: var(--font-mono); font-size: 0.61rem; padding: 2px 7px;
+      border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink);
+    }
+    .exh-canvas-wrap { width: 100%; aspect-ratio: 16 / 10; background: var(--stage-bg); }
+    .exh-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+    .exh-foot {
+      padding: 10px 18px; border-top: 1px solid var(--rule);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-muted);
+    }
+
+    /* ==================== 4. DUEL VIEW ==================== */
+    #duelView {
+      padding: calc(var(--nav-h) + 22px) clamp(16px, 3vw, 40px) 60px;
+      max-width: 1560px; margin: 0 auto;
+    }
+    .duel-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px;
+    }
+    .duel-head h2 {
+      font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 2rem; margin: 0;
+    }
+    .duel-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .duel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .duel-pane {
+      background: var(--surface); border: 1px solid var(--rule);
+      border-radius: 6px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .duel-top { padding: 14px 16px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 7px; }
+    .duel-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .duel-desc { font-size: 0.82rem; line-height: 1.46; color: var(--ink-muted); margin: 0; }
+    .duel-apps { font-family: var(--font-mono); font-size: 0.66rem; color: var(--ink); }
+    .duel-stage { position: relative; height: 390px; background: var(--stage-bg); }
+    .duel-stage canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+    .duel-controls { padding: 14px 16px; border-top: 1px solid var(--rule); }
+
+    @media (max-width: 1080px) {
+      .intro-band { grid-template-columns: 1fr; }
+      .intro-right { border-left: none; border-top: 1px solid var(--rule); padding-left: 0; padding-top: 16px; }
+      .studio-workspace { grid-template-columns: 1fr; }
+      .stage-card { height: 450px; }
+      .anatomy-grid, .wild-grid { grid-template-columns: repeat(2, 1fr); }
+      .formula-grid { grid-template-columns: 1fr; }
+      .formula-card.full { grid-column: span 1; }
+      .duel-grid { grid-template-columns: 1fr; }
+      .exh-plate, .exh-plate.wide, .exh-plate.narrow { grid-column: span 6; }
+    }
+    @media (max-width: 680px) {
+      .brand-btn .brand-sub { display: none; }
+      .plate-select { max-width: 132px; }
+      .hero-overlay { top: 40%; max-width: 88vw; }
+      .hero-credit { margin-bottom: 16px; }
+      .stage-card { height: 360px; }
+      .stage-tr { top: 52px; max-width: 92%; }
+      .anatomy-grid, .wild-grid { grid-template-columns: 1fr; }
+      .exh-plate, .exh-plate.wide, .exh-plate.narrow { grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STICKY TOP NAV ==================== -->
+  <header id="topNav" class="hidden-on-hero">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button id="brandBtn" class="brand-btn" type="button" title="Return to Opening Sculpture">
+        <span class="brand-serif">Form &amp; Chance</span>
+        <span class="brand-sub">Bivariate Atlas</span>
+      </button>
+    </div>
+
+    <nav class="nav-tabs" aria-label="View Switcher">
+      <button class="nav-tab active" data-view="studio" type="button">Studio</button>
+      <button class="nav-tab" data-view="exhibition" type="button">Exhibition</button>
+      <button class="nav-tab" data-view="duel" type="button">Duel</button>
+    </nav>
+
+    <div class="nav-right">
+      <button id="prevBtn" class="icon-btn" type="button" title="Previous (←)" aria-label="Previous distribution">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <select id="plateSelect" class="plate-select" aria-label="Select distribution"></select>
+      <button id="nextBtn" class="icon-btn" type="button" title="Next (→)" aria-label="Next distribution">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button id="themeToggle" class="theme-pill" type="button" aria-label="Toggle Gallery Night">
+        <span id="themeIcon">☾</span><span id="themeText">Gallery Night</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 1. FULL-VIEWPORT LIVING 3D HERO ==================== -->
+  <section id="heroView" class="app-view active">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-top-right">
+      <button id="heroThemeToggle" class="theme-pill" type="button" aria-label="Toggle Gallery Night">
+        <span id="heroThemeIcon">☾</span><span>Gallery Night</span>
+      </button>
+    </div>
+
+    <div class="hero-overlay">
+      <div class="hero-eyebrow">Sculptural Atlas · Plates 01 — 10</div>
+      <h1 class="hero-title">Form &amp;<br/>Chance</h1>
+      <p class="hero-subtitle">A sculptural atlas of bivariate probability</p>
+      <div class="hero-credit">
+        <p class="hero-credit-label">Developed by</p>
+        <p class="hero-credit-name">Devika A Prabhu</p>
+        <p class="hero-credit-meta">1st Year M.Sc. Statistics with Data Science<br/>Rajagiri College of Social Sciences</p>
+        <a class="hero-credit-link" href="https://www.linkedin.com/in/devika-a-prabhu-640179293/" target="_blank" rel="noopener noreferrer" aria-label="Devika A Prabhu on LinkedIn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/></svg>
+          <span>LinkedIn ↗</span>
+        </a>
+      </div>
+      <div class="hero-actions">
+        <button id="enterStudioBtn" class="hero-cta" type="button">
+          <span>Enter Studio</span><span aria-hidden="true">→</span>
+        </button>
+        <button id="heroExhBtn" class="hero-link" type="button">Exhibition</button>
+        <button id="heroDuelBtn" class="hero-link" type="button">Duel</button>
+      </div>
+    </div>
+
+    <div id="heroFilmstrip" class="hero-filmstrip" aria-label="Atlas plate strip"></div>
+  </section>
+
+  <!-- ==================== 2. STUDIO VIEW ==================== -->
+  <section id="studioView" class="app-view">
+    <!-- EDITORIAL INTRO BAND RIGHT AT THE TOP -->
+    <div class="intro-band">
+      <div class="intro-left">
+        <div class="intro-eyebrow">
+          <span id="introEyebrow">PLATE 01 · CONTINUOUS · (0,∞)²</span>
+          <span id="introPalette" class="palette-bar"></span>
+        </div>
+        <h2 id="introTitle" class="intro-title">Bivariate Burr Type XII</h2>
+        <p id="introSub" class="intro-sub"></p>
+        <p id="introDesc" class="intro-desc"></p>
+      </div>
+      <div class="intro-right">
+        <p class="micro-label">Key Applications</p>
+        <ul id="introApps" class="app-list"></ul>
+      </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE WORKSPACE -->
+    <div class="studio-workspace">
+      <div class="stage-card" id="studioStageWrap">
+        <canvas id="studioCanvas"></canvas>
+
+        <div class="stage-tl">
+          <div class="seg-group" role="group" aria-label="Render mode">
+            <button class="seg-btn active" data-style="strata" type="button">Strata</button>
+            <button class="seg-btn" data-style="clay" type="button">Clay</button>
+            <button class="seg-btn" data-style="draft" type="button">Draft</button>
+          </div>
+          <button class="hud-pill active" id="sliceToggleBtn" type="button">Slice Plane</button>
+        </div>
+
+        <div class="stage-tr">
+          <button class="hud-pill" id="drop600Btn" type="button">Drop 600</button>
+          <button class="hud-pill" id="streamBtn" type="button">Stream</button>
+          <button class="hud-pill" id="clearBtn" type="button">Clear</button>
+          <button class="hud-pill" id="autoOrbitBtn" type="button">Auto-Orbit</button>
+          <button class="hud-pill" id="resetCamBtn" type="button">Reset</button>
+        </div>
+
+        <div class="stage-bottom-strip">
+          <div class="pill-row">
+            <span class="readout-pill" id="supportPill">(0, ∞)²</span>
+            <span class="readout-pill" id="massPill">∬ f dx dy ≈ 0.99</span>
+            <span class="readout-pill" id="depPill">τ = 0.28</span>
+            <span class="readout-pill cap-warn" id="capPill" style="display:none;">Relief capped at 6.0</span>
+          </div>
+          <span class="readout-pill" id="mcPill">0 samples</span>
+        </div>
+      </div>
+
+      <!-- RIGHT RAIL: PARAMETERS + RISOGRAPH CONTOUR + SVG MARGINALS -->
+      <aside class="control-rail">
+        <div class="rail-sec">
+          <div class="rail-head">
+            <span class="micro-label">Parameters</span>
+            <button id="resetParamsBtn" class="text-btn" type="button">RESET</button>
+          </div>
+          <div id="sliderList" class="slider-list"></div>
+          <div class="slider-row" style="margin-top:12px;">
+            <div class="slider-top">
+              <label for="sliceSlider">Slice x₀</label>
+              <span class="slider-val" id="sliceVal">0.00</span>
+            </div>
+            <input id="sliceSlider" class="hair-slider" type="range" min="0" max="1" step="0.01" value="0.5" />
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <div class="rail-head" style="margin-bottom:6px;">
+            <span class="micro-label">2D Risograph Contour Print</span>
+            <span class="micro-label" style="font-size:0.57rem;">drag to scrub x₀</span>
+          </div>
+          <div class="riso-wrap" id="risoBox">
+            <canvas id="risoCanvas"></canvas>
+          </div>
+
+          <div class="svg-plots-2">
+            <div class="svg-plot-card">
+              <div class="svg-plot-label"><span>f_X(x)</span><span id="margXTag"></span></div>
+              <svg id="margXSvg" viewBox="0 0 180 68" preserveAspectRatio="none"></svg>
+            </div>
+            <div class="svg-plot-card">
+              <div class="svg-plot-label"><span>f_Y(y)</span><span id="margYTag"></span></div>
+              <svg id="margYSvg" viewBox="0 0 180 68" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+
+          <div class="svg-cond-card">
+            <div class="svg-plot-label"><span id="condTitle">f_{Y|X}(y | x₀)</span><span id="condRangeTag"></span></div>
+            <svg id="condSvg" viewBox="0 0 360 74" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- EDITORIAL MONOGRAPH TABS BELOW THE STAGE -->
+    <div class="monograph-wrap">
+      <div class="mono-tabs" role="tablist">
+        <button class="mono-tab active" data-tab="formula" type="button">Formula</button>
+        <button class="mono-tab" data-tab="anatomy" type="button">Anatomy</button>
+        <button class="mono-tab" data-tab="wild" type="button">In the Wild</button>
+        <button class="mono-tab" data-tab="lineage" type="button">Lineage</button>
+      </div>
+      <div id="monoContent"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. EXHIBITION VIEW ==================== -->
+  <section id="exhibitionView" class="app-view">
+    <div class="exh-head">
+      <h2>Exhibition</h2>
+      <p class="micro-label" style="font-size:0.7rem;">10 Bivariate Sculptures · Click any plate to inspect in Studio</p>
+    </div>
+    <div id="exhGrid" class="exh-grid"></div>
+  </section>
+
+  <!-- ==================== 4. DUEL VIEW ==================== -->
+  <section id="duelView" class="app-view">
+    <div class="duel-head">
+      <h2>Side-by-Side Duel</h2>
+      <div class="duel-toolbar">
+        <div class="seg-group" role="group" aria-label="Shared render mode">
+          <button class="seg-btn active" data-duel-style="strata" type="button">Strata</button>
+          <button class="seg-btn" data-duel-style="clay" type="button">Clay</button>
+          <button class="seg-btn" data-duel-style="draft" type="button">Draft</button>
+        </div>
+        <button id="duelResetBtn" class="hud-pill" type="button">Reset Cameras</button>
+      </div>
+    </div>
+    <div class="duel-grid">
+      <div class="duel-pane">
+        <div class="duel-top">
+          <div class="duel-top-row">
+            <select id="duelSelectA" class="plate-select" style="max-width:255px;"></select>
+            <span class="readout-pill" id="duelMetricA">τ = 0.28</span>
+          </div>
+          <p class="duel-desc" id="duelDescA"></p>
+          <div class="duel-apps" id="duelAppsA"></div>
+        </div>
+        <div class="duel-stage"><canvas id="duelCanvasA"></canvas></div>
+        <div class="duel-controls" id="duelSliderA"></div>
+      </div>
+
+      <div class="duel-pane">
+        <div class="duel-top">
+          <div class="duel-top-row">
+            <select id="duelSelectB" class="plate-select" style="max-width:255px;"></select>
+            <span class="readout-pill" id="duelMetricB">ρ = 0.36</span>
+          </div>
+          <p class="duel-desc" id="duelDescB"></p>
+          <div class="duel-apps" id="duelAppsB"></div>
+        </div>
+        <div class="duel-stage"><canvas id="duelCanvasB"></canvas></div>
+        <div class="duel-controls" id="duelSliderB"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. PURE JS OVERFLOW-SAFE MATH HELPERS & EXACT SAMPLERS
+     *************************************************************************/
+    const M = (() => {
+      const LANCZOS = [
+        0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+        771.32342877765313, -176.61502916214059, 12.507343278686905,
+        -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+      ];
+      const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+      function logGamma(z) {
+        if (z <= 0) return Infinity;
+        if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+        z -= 1;
+        let x = LANCZOS[0];
+        for (let i = 1; i < 9; i++) x += LANCZOS[i] / (z + i);
+        const t = z + 7.5;
+        return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+      }
+
+      const factCache = [0, 0];
+      function logFact(n) {
+        const k = Math.round(n);
+        if (k < 0 || !Number.isFinite(k)) return Infinity;
+        for (let i = factCache.length; i <= k; i++) factCache[i] = factCache[i - 1] + Math.log(i);
+        return factCache[k];
+      }
+
+      function logComb(n, k) {
+        if (k < 0 || k > n) return -Infinity;
+        return logFact(n) - logFact(k) - logFact(n - k);
+      }
+
+      function sampleExp() {
+        return -Math.log(Math.max(1e-12, Math.random()));
+      }
+
+      function sampleGamma(shape, scale = 1) {
+        if (shape < 1) return sampleGamma(shape + 1, scale) * Math.pow(Math.max(1e-15, Math.random()), 1 / shape);
+        const d = shape - 1 / 3;
+        const c = 1 / Math.sqrt(9 * d);
+        for (;;) {
+          let x, v;
+          do {
+            const u1 = Math.max(1e-12, Math.random()), u2 = Math.random();
+            x = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+            v = 1 + c * x;
+          } while (v <= 0);
+          v = v * v * v;
+          const u = Math.random();
+          if (u < 1 - 0.0331 * x * x * x * x) return d * v * scale;
+          if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v * scale;
+        }
+      }
+
+      function samplePoisson(lam) {
+        if (lam <= 0) return 0;
+        const L = Math.exp(-lam);
+        let k = 0, p = 1;
+        do { k++; p *= Math.random(); } while (p > L && k < 200);
+        return k - 1;
+      }
+
+      // Numerical Simpson quadrature for ∫₀^∞ e^(-x)/(1 + θx) dx (Gumbel Type I exact ρ)
+      function gumbelExpCorr(theta) {
+        if (theta <= 1e-6) return 0;
+        const N = 200, b = 22, h = b / N;
+        let s = 1;
+        for (let i = 1; i < N; i++) {
+          const x = i * h;
+          const w = i % 2 === 0 ? 2 : 4;
+          s += w * Math.exp(-x) / (1 + theta * x);
+        }
+        return -1 + (h / 3) * s;
+      }
+
+      // Kanter (1975) positive α-stable sampler for Gumbel-Hougaard Copula
+      function samplePositiveStable(alpha) {
+        for (let tries = 0; tries < 50; tries++) {
+          const phi = Math.PI * (0.0002 + 0.9996 * Math.random());
+          const E = sampleExp();
+          const s1 = Math.sin(alpha * phi) / Math.pow(Math.sin(phi), 1 / alpha);
+          const s2 = Math.pow(Math.sin((1 - alpha) * phi) / E, (1 - alpha) / alpha);
+          const S = s1 * s2;
+          if (Number.isFinite(S) && S > 0) return S;
+        }
+        return 1;
+      }
+
+      const hexToRgb = h => {
+        const c = h.replace('#', '');
+        return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
+      };
+      function sampleRamp(ramp, t) {
+        const tc = clamp(t, 0, 1);
+        const s = tc * (ramp.length - 1);
+        const i = Math.min(ramp.length - 2, Math.floor(s));
+        const f = s - i;
+        const a = hexToRgb(ramp[i]), b = hexToRgb(ramp[i + 1]);
+        return [Math.round(a[0] + (b[0] - a[0]) * f), Math.round(a[1] + (b[1] - a[1]) * f), Math.round(a[2] + (b[2] - a[2]) * f)];
+      }
+
+      function linspace(a, b, n) {
+        const out = new Array(n);
+        const step = (b - a) / Math.max(1, n - 1);
+        for (let i = 0; i < n; i++) out[i] = a + i * step;
+        return out;
+      }
+
+      // Full 16-case Marching Squares contour extractor
+      function marchingSquares(z, nx, ny, levels) {
+        const segs = [];
+        for (let L = 0; L < levels.length; L++) {
+          const iso = levels[L];
+          for (let r = 0; r < ny - 1; r++) {
+            for (let c = 0; c < nx - 1; c++) {
+              const v0 = z[r][c], v1 = z[r][c + 1], v2 = z[r + 1][c + 1], v3 = z[r + 1][c];
+              let idx = 0;
+              if (v0 >= iso) idx |= 8;
+              if (v1 >= iso) idx |= 4;
+              if (v2 >= iso) idx |= 2;
+              if (v3 >= iso) idx |= 1;
+              if (idx === 0 || idx === 15) continue;
+              const interp = (va, vb) => Math.abs(vb - va) < 1e-12 ? 0.5 : clamp((iso - va) / (vb - va), 0, 1);
+              const top = [c + interp(v0, v1), r];
+              const right = [c + 1, r + interp(v1, v2)];
+              const bottom = [c + interp(v3, v2), r + 1];
+              const left = [c, r + interp(v0, v3)];
+              const add = (p1, p2) => segs.push({ x1: p1[0] / (nx - 1), y1: p1[1] / (ny - 1), x2: p2[0] / (nx - 1), y2: p2[1] / (ny - 1), iso });
+              switch (idx) {
+                case 1: case 14: add(left, bottom); break;
+                case 2: case 13: add(bottom, right); break;
+                case 3: case 12: add(left, right); break;
+                case 4: case 11: add(top, right); break;
+                case 5: add(left, top); add(bottom, right); break;
+                case 6: case 9: add(top, bottom); break;
+                case 7: case 8: add(left, top); break;
+                case 10: add(left, bottom); add(top, right); break;
+              }
+            }
+          }
+        }
+        return segs;
+      }
+
+      return { clamp, logGamma, logFact, logComb, sampleExp, sampleGamma, samplePoisson, gumbelExpCorr, samplePositiveStable, sampleRamp, linspace, marchingSquares };
+    })();
+
+    /*************************************************************************
+     * 2. CUSTOM DAMPED SPHERICAL ORBIT CONTROLLER (NO EXTERNAL CDN NEEDED)
+     *************************************************************************/
+    function createOrbitController(camera, canvas, opts = {}) {
+      const target = new THREE.Vector3(opts.tx || 0, opts.ty || 0.85, opts.tz || 0);
+      let radius = opts.radius || 9.2;
+      let theta = opts.theta || 0.78;
+      let phi = opts.phi || 1.02;
+      let targetTheta = theta, targetPhi = phi, targetRadius = radius;
+      let dragging = false, lastX = 0, lastY = 0;
+      const autoRotate = { enabled: !!opts.autoRotate, speed: opts.autoRotateSpeed || 0.004 };
+      const enableZoom = opts.enableZoom !== false;
+
+      function apply() {
+        phi = M.clamp(phi, 0.16, Math.PI / 2 - 0.03);
+        camera.position.set(
+          target.x + radius * Math.sin(phi) * Math.sin(theta),
+          target.y + radius * Math.cos(phi),
+          target.z + radius * Math.sin(phi) * Math.cos(theta)
+        );
+        camera.lookAt(target);
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        dragging = true; lastX = e.clientX; lastY = e.clientY;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      window.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        targetTheta -= dx * 0.0075;
+        targetPhi = M.clamp(targetPhi - dy * 0.0065, 0.16, Math.PI / 2 - 0.03);
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+
+      if (enableZoom) {
+        canvas.addEventListener('wheel', e => {
+          e.preventDefault();
+          targetRadius = M.clamp(targetRadius + e.deltaY * 0.006, 4.6, 17.5);
+        }, { passive: false });
+      }
+
+      apply();
+      return {
+        autoRotate,
+        update() {
+          if (autoRotate.enabled && !dragging) targetTheta += autoRotate.speed;
+          theta += (targetTheta - theta) * 0.12;
+          phi += (targetPhi - phi) * 0.12;
+          radius += (targetRadius - radius) * 0.12;
+          apply();
+        },
+        reset(r = opts.radius || 9.2, th = opts.theta || 0.78, ph = opts.phi || 1.02) {
+          targetRadius = r; targetTheta = th; targetPhi = ph;
+        }
+      };
+    }
+
+    /*************************************************************************
+     * 3. EXACT 10 BIVARIATE DISTRIBUTIONS (DEEP, VIVID, NON-WHITE PALETTES!)
+     *************************************************************************/
+    const PLATES = [
+      {
+        id: 'burr', num: '01', name: 'Bivariate Burr Type XII', short: 'Burr Type XII',
+        eyebrow: 'PLATE 01 · CONTINUOUS · (0,∞)²',
+        subtitle: 'Takahasi (1965) · Heavy-Tailed Lifetime Surface',
+        support: '(0, ∞)²', geometryType: 'rect', gridN: 72,
+        palette: ['#1F3B63', '#216B7D', '#349A8E', '#D98A2B', '#B83B28'],
+        accent: '#216B7D',
+        description: 'A heavy-tailed joint lifetime and severity distribution rising smoothly from zero along both axes to an interior peak before sweeping into a polynomial upper tail. Its survival copula is Clayton(θ = 1/k), binding extreme upper outcomes tightly together across the positive quadrant.',
+        applications: [
+          { label: 'Reliability Engineering', text: 'Models competing and shared-stress component lifetimes in parallel industrial systems.' },
+          { label: 'Actuarial Reinsurance', text: 'Prices multi-line excess-of-loss treaties with heavy-tailed, coupled claim severities.' },
+          { label: 'Hydrological Floods', text: 'Captures joint peak flood discharge and total storm runoff volume during extreme events.' }
+        ],
+        params: [
+          { key: 'c1', label: 'c₁ (x-shape)', min: 1.4, max: 4.0, step: 0.1, def: 2.8 },
+          { key: 'c2', label: 'c₂ (y-shape)', min: 1.4, max: 4.0, step: 0.1, def: 2.4 },
+          { key: 'k', label: 'k (tail index)', min: 0.8, max: 3.5, step: 0.1, def: 1.3 }
+        ],
+        domain: () => ({ xMin: 0, xMax: 2.8, yMin: 0, yMax: 2.8 }),
+        pdf(x, y, p) {
+          if (x <= 1e-6 || y <= 1e-6) return 0;
+          const xc = Math.pow(x, p.c1), yc = Math.pow(y, p.c2);
+          return p.k * (p.k + 1) * p.c1 * p.c2 * Math.pow(x, p.c1 - 1) * Math.pow(y, p.c2 - 1) * Math.pow(1 + xc + yc, -(p.k + 2));
+        },
+        margPDF(t, p, axis) {
+          if (t <= 1e-6) return 0;
+          const c = axis === 'x' ? p.c1 : p.c2;
+          return p.k * c * Math.pow(t, c - 1) * Math.pow(1 + Math.pow(t, c), -(p.k + 1));
+        },
+        depText(p) {
+          const tau = 1 / (2 * p.k + 1);
+          const lamU = Math.pow(2, -p.k);
+          return `τ = ${tau.toFixed(2)} · λ_U = ${lamU.toFixed(2)}`;
+        },
+        sample(p) {
+          const u1 = Math.max(1e-10, Math.random()), u2 = Math.max(1e-10, Math.random());
+          const x = Math.pow(Math.pow(u1, -1 / p.k) - 1, 1 / p.c1);
+          const y = Math.pow((1 + Math.pow(x, p.c1)) * (Math.pow(u2, -1 / (p.k + 1)) - 1), 1 / p.c2);
+          return [x, y];
+        },
+        formula: {
+          joint: `$$f(x,y) = k(k+1)c_1 c_2\\,x^{c_1-1}y^{c_2-1}\\left(1 + x^{c_1} + y^{c_2}\\right)^{-(k+2)}$$`,
+          marginal: `$$f_X(x) = k c_1 x^{c_1-1}(1+x^{c_1})^{-(k+1)}, \\quad f_{Y|X}(y|x) = \\frac{(k+1)c_2 y^{c_2-1}}{1+x^{c_1}}\\left(1+\\frac{y^{c_2}}{1+x^{c_1}}\\right)^{-(k+2)}$$`,
+          identity: `$$\\tau = \\frac{1}{2k+1}, \\quad \\lambda_U = 2^{-k}, \\quad \\lambda_L = 0$$`
+        },
+        anatomy: {
+          support: 'Positive quadrant $(0,\\infty)^2$.',
+          marginals: 'Univariate Burr Type XII laws sharing the tail index $k$.',
+          moments: 'Raw moment $E[X^m]$ exists iff $m < k c_1$.',
+          dependence: 'Survival copula is Clayton($\\theta = 1/k$); strong upper-tail coupling.',
+          limits: 'Reduces to Mardia Type II Pareto when $c_1 = c_2 = 1$.',
+          signature: 'Sapphire-to-terracotta mound rising cleanly from both zero axes.'
+        },
+        inTheWild: [
+          { title: 'Shared-Stress Lifetimes', text: 'Engineers quantify simultaneous wear-out times for dual components sharing a common hazard environment.' },
+          { title: 'Reinsurance Loss Layers', text: 'Actuaries price aggregate risk across correlated catastrophe lines with heavy polynomial tails.' },
+          { title: 'Extreme Flood Hydrology', text: 'Couples peak river discharge and storm runoff volume for dam spillway safety design.' }
+        ],
+        lineage: 'Introduced by Koiti Takahasi (1965) in Annals of the Institute of Statistical Mathematics as a multivariate extension of Irving W. Burr’s (1942) Type XII lifetime curve.'
+      },
+      {
+        id: 'dirichlet', num: '02', name: 'Bivariate Dirichlet', short: 'Dirichlet',
+        eyebrow: 'PLATE 02 · CONTINUOUS · 2-SIMPLEX',
+        subtitle: 'Compositional Three-Part Law',
+        support: 'Δ₂ (x+y<1)', geometryType: 'simplex', gridN: 60, capZ: 14.0,
+        palette: ['#1B4332', '#2D6A4F', '#529972', '#C98C2E', '#9E3A24'],
+        accent: '#2D6A4F',
+        description: 'Governs the joint proportions (x, y, 1 − x − y) of a three-part whole constrained to the flat unit simplex triangle. Its concentration weights pull probability mass smoothly from a balanced ridge toward a peaked jade-to-clay island.',
+        applications: [
+          { label: 'Bayesian Multinomial Priors', text: 'Conjugate prior for unknown three-category election shares, click allocations, or survey responses.' },
+          { label: 'Topic Modeling (NLP)', text: 'Shapes sparse word-mixture proportions across latent topics in Latent Dirichlet Allocation.' },
+          { label: 'Geochemistry & Ecology', text: 'Models compositional percentages (sand/silt/clay soil or species biomass shares) summing strictly to 1.' }
+        ],
+        params: [
+          { key: 'a1', label: 'α₁ (weight X)', min: 1.2, max: 6.0, step: 0.2, def: 2.6 },
+          { key: 'a2', label: 'α₂ (weight Y)', min: 1.2, max: 6.0, step: 0.2, def: 3.2 },
+          { key: 'a3', label: 'α₃ (weight 1−X−Y)', min: 1.2, max: 6.0, step: 0.2, def: 2.2 }
+        ],
+        domain: () => ({ xMin: 0, xMax: 1, yMin: 0, yMax: 1 }),
+        inSupport: (x, y) => x >= 0 && y >= 0 && x + y <= 1,
+        condBounds: x0 => [0, Math.max(0.01, 1 - x0)],
+        pdf(x, y, p) {
+          if (x <= 1e-4 || y <= 1e-4 || x + y >= 0.9999) return 0;
+          const z = 1 - x - y;
+          const lf = M.logGamma(p.a1 + p.a2 + p.a3) - M.logGamma(p.a1) - M.logGamma(p.a2) - M.logGamma(p.a3)
+            + (p.a1 - 1) * Math.log(x) + (p.a2 - 1) * Math.log(y) + (p.a3 - 1) * Math.log(z);
+          return Math.min(14.0, Math.exp(Math.min(20, lf)));
+        },
+        margPDF(t, p, axis) {
+          if (t <= 1e-4 || t >= 0.9999) return 0;
+          const a = axis === 'x' ? p.a1 : p.a2;
+          const b = axis === 'x' ? p.a2 + p.a3 : p.a1 + p.a3;
+          return Math.exp(M.logGamma(a + b) - M.logGamma(a) - M.logGamma(b) + (a - 1) * Math.log(t) + (b - 1) * Math.log(1 - t));
+        },
+        depText(p) {
+          const a0 = p.a1 + p.a2 + p.a3;
+          const r = -Math.sqrt((p.a1 * p.a2) / ((a0 - p.a1) * (a0 - p.a2)));
+          return `ρ = ${r.toFixed(3)}`;
+        },
+        sample(p) {
+          const g1 = M.sampleGamma(p.a1), g2 = M.sampleGamma(p.a2), g3 = M.sampleGamma(p.a3);
+          const s = g1 + g2 + g3;
+          return [g1 / s, g2 / s];
+        },
+        formula: {
+          joint: `$$f(x,y) = \\frac{\\Gamma(\\alpha_1+\\alpha_2+\\alpha_3)}{\\Gamma(\\alpha_1)\\Gamma(\\alpha_2)\\Gamma(\\alpha_3)}\\,x^{\\alpha_1-1}y^{\\alpha_2-1}(1-x-y)^{\\alpha_3-1}$$`,
+          marginal: `$$f_X(x) \\propto x^{\\alpha_1-1}(1-x)^{\\alpha_2+\\alpha_3-1}, \\quad \\frac{Y}{1-x}\\Big|X=x \\text{ has shape } (\\alpha_2,\\alpha_3)$$`,
+          identity: `$$\\rho(X,Y) = -\\sqrt{\\frac{\\alpha_1\\alpha_2}{(\\alpha_0-\\alpha_1)(\\alpha_0-\\alpha_2)}}, \\quad \\alpha_0 = \\alpha_1+\\alpha_2+\\alpha_3$$`
+        },
+        anatomy: {
+          support: 'The open 2-simplex $\\{(x,y): x>0,\\, y>0,\\, x+y<1\\}$.',
+          marginals: 'Two-parameter simplex-projection marginals aggregating remaining weights.',
+          moments: '$E[X_i] = \\alpha_i/\\alpha_0$, $\\mathrm{Var}(X_i) = \\frac{\\alpha_i(\\alpha_0-\\alpha_i)}{\\alpha_0^2(\\alpha_0+1)}$.',
+          dependence: 'Strictly negative correlation induced by the unit-sum constraint.',
+          limits: 'Higher $\\alpha_0$ concentrates mass tightly around the simplex centroid $(\\alpha_1,\\alpha_2)/\\alpha_0$.',
+          signature: 'Three-walled emerald-to-clay wedge sliced cleanly along $x+y=1$.'
+        },
+        inTheWild: [
+          { title: 'Election Forecast Updates', text: 'Polling aggregators update three-party vote-share priors directly by adding ballot counts to the concentration vector.' },
+          { title: 'Latent Dirichlet Allocation', text: 'Document-topic mixtures live on high-dimensional simplices where concentration controls thematic sparsity.' },
+          { title: 'Soil & Sediment Classification', text: 'Geologists model sand, silt, and clay percentages directly on the ternary simplex without spurious correlation.' }
+        ],
+        lineage: 'Named for Peter Gustav Lejeune Dirichlet (1839), who evaluated the normalizing integral over the simplex. Modern statistical use accelerated through Bayesian conjugacy in the 1960s and LDA topic modeling (2003).'
+      },
+      {
+        id: 'bvm', num: '03', name: 'Bivariate von Mises (Sine Model)', short: 'von Mises',
+        eyebrow: 'PLATE 03 · CONTINUOUS · TORUS [-π,π]²',
+        subtitle: 'Singh–Hnizdo–Demchuk · Circular Bimodal Surface',
+        support: '[-π, π]²', geometryType: 'rect', gridN: 68,
+        palette: ['#331E4F', '#5D3178', '#944374', '#CC534E', '#E3943A'],
+        accent: '#944374',
+        description: 'A periodic joint density on the flat torus [−π, π]² linking two angular directions through a sine-product coupling term. Whenever |λ| exceeds √(κ₁κ₂), the central peak tears apart into a dramatic pair of twin amethyst-to-marigold summits oriented along the positive or negative diagonal.',
+        applications: [
+          { label: 'Protein Structure (Ramachandran Plots)', text: 'Models coupled backbone dihedral torsion angles (φ, ψ) clustered into helices and β-sheets.' },
+          { label: 'Oceanography & Wind Direction', text: 'Captures linked wind–wave heading pairs or concurrent storm directions across coastal buoys.' },
+          { label: 'Phase & Oscillatory Systems', text: 'Describes phase-locked biological rhythms, circadian cues, and coupled engineering oscillators.' }
+        ],
+        params: [
+          { key: 'k1', label: 'κ₁ (x concentration)', min: 0.2, max: 4.0, step: 0.1, def: 1.5 },
+          { key: 'k2', label: 'κ₂ (y concentration)', min: 0.2, max: 4.0, step: 0.1, def: 1.5 },
+          { key: 'lam', label: 'λ (coupling)', min: -4.0, max: 4.0, step: 0.1, def: 3.0 }
+        ],
+        _besselI(m, x) {
+          const x2 = x * 0.5;
+          let term = 1;
+          for (let i = 1; i <= m; i++) term *= x2 / i;
+          let sum = term;
+          for (let j = 0; j < 28; j++) {
+            term *= (x2 * x2) / ((j + 1) * (m + j + 1));
+            sum += term;
+            if (term < 1e-15 * sum) break;
+          }
+          return sum;
+        },
+        _cache: null,
+        _stats(p) {
+          const key = `${p.k1},${p.k2},${p.lam}`;
+          if (this._cache && this._cache.key === key) return this._cache;
+          const N = 48, dth = Math.PI / N;
+          let integral = 0, num = 0, es1sq = 0, es2sq = 0, gMax = 0;
+          for (let i = 0; i <= N; i++) {
+            const th = i * dth;
+            const w = (i === 0 || i === N) ? 0.5 : 1;
+            const s = Math.sin(th), lamS = p.lam * s;
+            const kap2 = Math.hypot(p.k2, lamS);
+            const I0 = this._besselI(0, kap2);
+            const I1 = this._besselI(1, kap2);
+            const I2 = this._besselI(2, kap2);
+            const g = Math.exp(p.k1 * Math.cos(th)) * I0;
+            if (g > gMax) gMax = g;
+            const wt = w * dth * g;
+            integral += wt;
+            const cos2mu = kap2 > 1e-12 ? (p.k2 * p.k2 - lamS * lamS) / (kap2 * kap2) : 1;
+            num += wt * s * (I1 / I0) * (kap2 > 1e-12 ? lamS / kap2 : 0);
+            es1sq += wt * s * s;
+            es2sq += wt * 0.5 * (1 - (I2 / I0) * cos2mu);
+          }
+          const C = 4 * Math.PI * integral;
+          const denom = Math.sqrt(Math.max(1e-16, es1sq * es2sq));
+          this._cache = { key, C, rho: num / denom, envMax: gMax * 1.08 };
+          return this._cache;
+        },
+        domain: () => ({ xMin: -Math.PI, xMax: Math.PI, yMin: -Math.PI, yMax: Math.PI }),
+        condBounds: () => [-Math.PI, Math.PI],
+        pdf(x, y, p) {
+          const { C } = this._stats(p);
+          return Math.exp(p.k1 * Math.cos(x) + p.k2 * Math.cos(y) + p.lam * Math.sin(x) * Math.sin(y)) / C;
+        },
+        margPDF(t, p, axis) {
+          const { C } = this._stats(p);
+          const kA = axis === 'x' ? p.k1 : p.k2;
+          const kB = axis === 'x' ? p.k2 : p.k1;
+          const kap = Math.hypot(kB, p.lam * Math.sin(t));
+          return (2 * Math.PI / C) * Math.exp(kA * Math.cos(t)) * this._besselI(0, kap);
+        },
+        depText(p) {
+          const { rho } = this._stats(p);
+          const mode = (p.lam * p.lam > p.k1 * p.k2) ? 'bimodal' : 'unimodal';
+          return `ρᶜ = ${rho.toFixed(3)} · ${mode}`;
+        },
+        sample(p) {
+          const st = this._stats(p);
+          let th1 = 0;
+          for (let tries = 0; tries < 1000; tries++) {
+            const x = (Math.random() * 2 - 1) * Math.PI;
+            const gx = Math.exp(p.k1 * Math.cos(x)) * this._besselI(0, Math.hypot(p.k2, p.lam * Math.sin(x)));
+            if (Math.random() * st.envMax <= gx) { th1 = x; break; }
+          }
+          const lamS = p.lam * Math.sin(th1);
+          const mu = Math.atan2(lamS, p.k2);
+          const kappa = Math.hypot(p.k2, lamS);
+          let th2 = mu;
+          if (kappa < 1e-6) {
+            th2 = (Math.random() * 2 - 1) * Math.PI;
+          } else {
+            // Best & Fisher (1979) exact von Mises conditional draw
+            const tau = 1 + Math.sqrt(1 + 4 * kappa * kappa);
+            const rho = (tau - Math.sqrt(2 * tau)) / (2 * kappa);
+            const r = (1 + rho * rho) / (2 * rho);
+            for (let t = 0; t < 200; t++) {
+              const u1 = Math.random(), u2 = Math.random(), u3 = Math.random();
+              const z = Math.cos(Math.PI * u1);
+              const f = (1 + r * z) / (r + z);
+              const c = kappa * (r - f);
+              if (c * (2 - c) - u2 > 0 || Math.log(c / Math.max(1e-15, u2)) + 1 - c >= 0) {
+                const ang = mu + (u3 > 0.5 ? 1 : -1) * Math.acos(M.clamp(f, -1, 1));
+                th2 = Math.atan2(Math.sin(ang), Math.cos(ang));
+                break;
+              }
+            }
+          }
+          return [th1, th2];
+        },
+        formula: {
+          joint: `$$f(\\theta_1,\\theta_2) = C^{-1}\\exp\\!\\big(\\kappa_1\\cos\\theta_1 + \\kappa_2\\cos\\theta_2 + \\lambda\\sin\\theta_1\\sin\\theta_2\\big)$$`,
+          marginal: `$$f_1(\\theta_1) = \\frac{2\\pi}{C}e^{\\kappa_1\\cos\\theta_1}I_0\\!\\left(\\sqrt{\\kappa_2^2+\\lambda^2\\sin^2\\theta_1}\\right), \\quad \\Theta_2\\mid\\theta_1 \\sim \\mathrm{vM}\\!\\left(\\mathrm{atan2}(\\lambda\\sin\\theta_1,\\kappa_2),\\,\\sqrt{\\kappa_2^2+\\lambda^2\\sin^2\\theta_1}\\right)$$`,
+          identity: `$$C = 4\\pi^2\\sum_{m=0}^{\\infty}\\binom{2m}{m}\\!\\left(\\frac{\\lambda^2}{4\\kappa_1\\kappa_2}\\right)^{\\!m} I_m(\\kappa_1)I_m(\\kappa_2), \\quad \\rho_c = \\frac{E[\\sin\\Theta_1\\sin\\Theta_2]}{\\sqrt{E[\\sin^2\\Theta_1]\\,E[\\sin^2\\Theta_2]}}$$`
+        },
+        anatomy: {
+          support: 'The flat torus $[-\\pi, \\pi]^2$ with periodic boundaries.',
+          marginals: 'Symmetric circular densities weighted by $I_0\\!\\left(\\sqrt{\\kappa_j^2+\\lambda^2\\sin^2\\theta}\\right)$ — bimodal for large $|\\lambda|$.',
+          moments: 'Zero mean directions $(0,0)$; Jammalamadaka–Sarma circular correlation $\\rho_c \\in (-1,1)$.',
+          dependence: 'Strictly unimodal at $(0,0)$ when $\\lambda^2 \\le \\kappa_1\\kappa_2$; splits into twin diagonal modes when $\\lambda^2 > \\kappa_1\\kappa_2$.',
+          limits: 'Factors into two independent univariate von Mises laws when $\\lambda = 0$; approaches a bivariate normal for large $\\kappa_1, \\kappa_2$.',
+          signature: 'Twin amethyst-to-marigold diagonal summits separated by a crisp saddle at the origin.'
+        },
+        inTheWild: [
+          { title: 'Protein Torsion Angles', text: 'Fits coupled backbone dihedral angles in Ramachandran maps to classify secondary protein structures.' },
+          { title: 'Marine Wind & Wave Heading', text: 'Jointly models directional wind and swell measurements without breaking circular wraparound at ±π.' },
+          { title: 'Coupled Oscillators', text: 'Quantifies phase synchronization across paired neural, circadian, or mechanical oscillators.' }
+        ],
+        lineage: 'Introduced by H. Singh, V. Hnizdo, and E. Demchuk (2002, Biometrika) as a parsimonious toroidal extension of the classical von Mises distribution (1918), with exact bimodality conditions established by Mardia et al. (2008).'
+      },
+      {
+        id: 'fgm', num: '04', name: 'Farlie–Gumbel–Morgenstern Copula', short: 'FGM Copula',
+        eyebrow: 'PLATE 04 · COPULA · UNIT SQUARE [0,1]²',
+        subtitle: 'Mild Bilinear Saddle Dependence',
+        support: '[0, 1]²', geometryType: 'rect', gridN: 56,
+        palette: ['#1A3B4C', '#256885', '#3E99A3', '#CC703A', '#9E2D24'],
+        accent: '#256885',
+        description: 'The simplest polynomial copula on the unit square, warping the flat Uniform(0,1)² plateau into a sleek hyperbolic paraboloid (saddle) controlled by α ∈ [−1, 1]. Its bold geometry vividly shows why zero tail dependence and bounded correlation (|ρ| ≤ 1/3) limit polynomial dependence models.',
+        applications: [
+          { label: 'Analytical Stress-Testing', text: 'Provides closed-form joint integrals for benchmarking risk models and illustrating Sklar’s theorem.' },
+          { label: 'Actuarial Small-Dependence Modeling', text: 'Couples weakly linked insurance claim sizes and counts when extreme co-movements are absent.' },
+          { label: 'Robustness & Sensitivity Checks', text: 'Tests estimator bias under gentle departures from independence without heavy numerical inversion.' }
+        ],
+        params: [
+          { key: 'alpha', label: 'α (dependence)', min: -1.00, max: 1.00, step: 0.05, def: 0.95 }
+        ],
+        domain: () => ({ xMin: 0, xMax: 1, yMin: 0, yMax: 1 }),
+        pdf: (u, v, p) => Math.max(0, 1 + p.alpha * (1 - 2 * u) * (1 - 2 * v)),
+        margPDF: () => 1.0,
+        depText: p => `ρ = ${(p.alpha / 3).toFixed(3)} · τ = ${(2 * p.alpha / 9).toFixed(3)}`,
+        sample(p) {
+          const u = Math.random(), w = Math.random();
+          const a = p.alpha * (1 - 2 * u);
+          if (Math.abs(a) < 1e-8) return [u, w];
+          const v = ((1 + a) - Math.sqrt(Math.max(0, (1 + a) * (1 + a) - 4 * a * w))) / (2 * a);
+          return [u, M.clamp(v, 0, 1)];
+        },
+        formula: {
+          joint: `$$c_\\alpha(u,v) = 1 + \\alpha(1-2u)(1-2v), \\quad \\alpha \\in [-1,1]$$`,
+          marginal: `$$f_U(u) = 1, \\quad f_V(v) = 1 \\quad \\text{on } [0,1]$$`,
+          identity: `$$\\rho = \\rho_S = \\frac{\\alpha}{3}, \\quad \\tau = \\frac{2\\alpha}{9}, \\quad \\lambda_L = \\lambda_U = 0$$`
+        },
+        anatomy: {
+          support: 'The closed unit square $[0,1]^2$.',
+          marginals: 'Uniform$(0,1)$ on both axes for all $\\alpha \\in [-1,1]$.',
+          moments: '$E[U]=1/2$, $\\mathrm{Var}(U)=1/12$, $\\mathrm{Cov}(U,V)=\\alpha/36$.',
+          dependence: 'Bounded: $|\\rho| \\le 1/3$, $|\\tau| \\le 2/9$, zero tail dependence.',
+          limits: 'At $\\alpha = 0$, flattens identically to the independence copula $c(u,v)=1$.',
+          signature: 'Slate-cerulean-to-rust hyperbolic paraboloid saddle.'
+        },
+        inTheWild: [
+          { title: 'Sklar’s Theorem Demonstrations', text: 'Allows exact hand calculation of joint CDFs, conditional densities, and rank correlations.' },
+          { title: 'Weakly Coupled Insurance Lines', text: 'First-order departure from independence when extreme co-movement is negligible.' },
+          { title: 'Estimator Sensitivity Analysis', text: 'Tests how independence-based inference behaves under mild controlled dependence.' }
+        ],
+        lineage: 'Discovered independently by D. Morgenstern (1956), E. J. Gumbel (1958), and D. J. G. Farlie (1960), becoming the introductory archetype in modern copula theory (Nelsen, 2006).'
+      },
+      {
+        id: 'clayton', num: '05', name: 'Clayton Copula', short: 'Clayton',
+        eyebrow: 'PLATE 05 · COPULA · UNIT SQUARE (0,1)²',
+        subtitle: 'Archimedean Lower-Tail Crash Horn',
+        support: '(0, 1)²', geometryType: 'rect', gridN: 68, capZ: 6.0,
+        palette: ['#1A2B52', '#215A8A', '#3294AD', '#DF7B12', '#B51F1F'],
+        accent: '#B51F1F',
+        description: 'An asymmetric Archimedean copula pulling probability sharply into the bottom-left corner (0, 0) while leaving upper extremes nearly independent. In 3D it rises into a vivid crimson-tipped lower-tail crash horn — the classic signature of simultaneous market sell-offs or joint early failures.',
+        applications: [
+          { label: 'Credit & Portfolio Risk', text: 'Models joint defaults and simultaneous equity crashes where correlations spike specifically during downturns.' },
+          { label: 'Survival & Frailty Analysis', text: 'Represents paired lifetimes (twins, matched organs, dual bearings) vulnerable to shared early shock.' },
+          { label: 'Drought Hydrology', text: 'Captures concurrent extreme low-flow anomalies across neighboring river basins during severe dry spells.' }
+        ],
+        params: [
+          { key: 'theta', label: 'θ (tail dependence)', min: 0.2, max: 6.0, step: 0.1, def: 2.2 }
+        ],
+        domain: () => ({ xMin: 0.02, xMax: 0.99, yMin: 0.02, yMax: 0.99 }),
+        rawPdf(u, v, p) {
+          const th = p.theta;
+          const lu = -th * Math.log(M.clamp(u, 0.015, 0.995));
+          const lv = -th * Math.log(M.clamp(v, 0.015, 0.995));
+          const m = Math.max(lu, lv);
+          const logSum = m + Math.log(Math.max(1e-12, Math.exp(lu - m) + Math.exp(lv - m) - Math.exp(-m)));
+          const logC = Math.log(1 + th) - (th + 1) * (Math.log(u) + Math.log(v)) - (2 + 1 / th) * logSum;
+          return Math.exp(Math.min(40, logC));
+        },
+        pdf(u, v, p) { return Math.min(6.0, this.rawPdf(u, v, p)); },
+        margPDF: () => 1.0,
+        depText(p) {
+          const tau = p.theta / (p.theta + 2);
+          const lamL = Math.pow(2, -1 / p.theta);
+          return `τ = ${tau.toFixed(2)} · λ_L = ${lamL.toFixed(2)}`;
+        },
+        sample(p) {
+          const th = p.theta;
+          const u = M.clamp(Math.random(), 0.005, 0.995);
+          const w = M.clamp(Math.random(), 0.005, 0.995);
+          const v = Math.pow(Math.max(1e-12, Math.pow(u, -th) * (Math.pow(w, -th / (th + 1)) - 1) + 1), -1 / th);
+          return [u, M.clamp(v, 0.02, 0.99)];
+        },
+        formula: {
+          joint: `$$c_\\theta(u,v) = (1+\\theta)(uv)^{-(\\theta+1)}\\left(u^{-\\theta}+v^{-\\theta}-1\\right)^{-(2+1/\\theta)}$$`,
+          marginal: `$$f_U(u) = 1, \\quad f_V(v) = 1 \\quad \\text{on } (0,1)$$`,
+          identity: `$$\\tau = \\frac{\\theta}{\\theta+2}, \\quad \\lambda_L = 2^{-1/\\theta}, \\quad \\lambda_U = 0$$`
+        },
+        anatomy: {
+          support: 'Open unit square $(0,1)^2$ (display relief capped at $6.0$).',
+          marginals: 'Uniform$(0,1)$ on both axes.',
+          moments: 'Standard uniform marginals; asymmetric dependence concentrated near $(0,0)$.',
+          dependence: 'Kendall’s $\\tau \\in (0,1)$; strictly positive lower tail $\\lambda_L = 2^{-1/\\theta}$.',
+          limits: '$\\theta\\to 0^+$ yields independence; $\\theta\\to\\infty$ approaches comonotonicity $V=U$.',
+          signature: 'Sapphire-to-crimson crash horn erupting from $(0,0)$.'
+        },
+        inTheWild: [
+          { title: 'Credit Default Contagion', text: 'Pricing baskets of corporate bonds where downturns cluster simultaneous defaults.' },
+          { title: 'Shared Frailty Survival', text: 'Exact survival copula for paired biological lifetimes sharing unobserved vulnerability.' },
+          { title: 'Regional Drought Risk', text: 'Jointly models extreme low reservoir inflows across connected watersheds.' }
+        ],
+        lineage: 'Proposed by David G. Clayton (1978, Biometrika) for bivariate life-table association, later unified into Archimedean copula theory by Genest & MacKay (1986).'
+      },
+      {
+        id: 'gumbel', num: '06', name: 'Gumbel–Hougaard Copula', short: 'Gumbel Cop.',
+        eyebrow: 'PLATE 06 · COPULA · UNIT SQUARE (0,1)²',
+        subtitle: 'Extreme-Value Upper-Tail Surge Blade',
+        support: '(0, 1)²', geometryType: 'rect', gridN: 68, capZ: 6.0,
+        palette: ['#3D211B', '#7D3026', '#BA4B2B', '#DF7B2A', '#EAB33A'],
+        accent: '#BA4B2B',
+        description: 'The extreme-value mirror image of the Clayton copula — and the only Archimedean copula that is simultaneously max-stable. Its density sweeps upward into a towering terracotta-gold blade at (1, 1), capturing joint boom spikes and compound floods.',
+        applications: [
+          { label: 'Catastrophe Reinsurance', text: 'Prices aggregate losses from co-occurring hurricanes, wildfires, or surge claims exceeding high retentions.' },
+          { label: 'Compound Flood Hydrology', text: 'Couples peak rainfall intensity with river discharge or coastal storm surge during extreme storms.' },
+          { label: 'Operational & Cyber Tail Risk', text: 'Models concurrent upper-quantile outage durations and severity spikes across linked infrastructure.' }
+        ],
+        params: [
+          { key: 'theta', label: 'θ (upper-tail strength)', min: 1.05, max: 4.5, step: 0.05, def: 2.1 }
+        ],
+        domain: () => ({ xMin: 0.015, xMax: 0.985, yMin: 0.015, yMax: 0.985 }),
+        rawPdf(u, v, p) {
+          const th = p.theta;
+          const lu = -Math.log(M.clamp(u, 0.01, 0.992));
+          const lv = -Math.log(M.clamp(v, 0.01, 0.992));
+          const s = Math.pow(lu, th), t = Math.pow(lv, th);
+          const A = s + t, B = Math.pow(A, 1 / th);
+          const logC = -B - Math.log(u * v) + (th - 1) * (Math.log(lu) + Math.log(lv)) + (1 / th - 2) * Math.log(A) + Math.log(B + th - 1);
+          return Math.exp(Math.min(40, logC));
+        },
+        pdf(u, v, p) { return Math.min(6.0, this.rawPdf(u, v, p)); },
+        margPDF: () => 1.0,
+        depText(p) {
+          const tau = 1 - 1 / p.theta;
+          const lamU = 2 - Math.pow(2, 1 / p.theta);
+          return `τ = ${tau.toFixed(2)} · λ_U = ${lamU.toFixed(2)}`;
+        },
+        sample(p) {
+          const alpha = 1 / p.theta;
+          const S = M.samplePositiveStable(alpha);
+          const e1 = M.sampleExp(), e2 = M.sampleExp();
+          return [M.clamp(Math.exp(-Math.pow(e1 / S, alpha)), 0.015, 0.985), M.clamp(Math.exp(-Math.pow(e2 / S, alpha)), 0.015, 0.985)];
+        },
+        formula: {
+          joint: `$$C_\\theta(u,v) = \\exp\\!\\left(-\\left[(-\\ln u)^\\theta + (-\\ln v)^\\theta\\right]^{1/\\theta}\\right)$$`,
+          marginal: `$$f_U(u) = 1, \\quad f_V(v) = 1 \\quad \\text{on } (0,1)$$`,
+          identity: `$$\\tau = 1 - \\frac{1}{\\theta}, \\quad \\lambda_U = 2 - 2^{1/\\theta}, \\quad \\lambda_L = 0$$`
+        },
+        anatomy: {
+          support: 'Open unit square $(0,1)^2$ (display relief capped at $6.0$).',
+          marginals: 'Uniform$(0,1)$ on both axes.',
+          moments: 'Max-stable extreme-value copula with upper-tail spike.',
+          dependence: 'Kendall’s $\\tau \\in (0,1)$; positive upper tail $\\lambda_U = 2-2^{1/\\theta}$.',
+          limits: '$\\theta\\to 1^+$ yields independence; $\\theta\\to\\infty$ approaches comonotonicity.',
+          signature: 'Espresso-terracotta-gold surge blade piercing upward at $(1,1)$.'
+        },
+        inTheWild: [
+          { title: 'Compound Coastal Flooding', text: 'Engineers quantify simultaneous peak storm surge and extreme rainfall exceedance probabilities.' },
+          { title: 'Catastrophe Reinsurance', text: 'Captures concurrent mega-loss claims across windstorm and flood portfolios.' },
+          { title: 'Infrastructure Outage Risk', text: 'Models linked peak load failures across regional power grids during heatwaves.' }
+        ],
+        lineage: 'Originally written down by Emil J. Gumbel (1960) and extended to multivariate extreme-value survival analysis by Philip Hougaard (1986).'
+      },
+      {
+        id: 'pareto', num: '07', name: 'Bivariate Pareto (Mardia Type II)', short: 'Biv. Pareto',
+        eyebrow: 'PLATE 07 · CONTINUOUS · FIRST QUADRANT (0,∞)²',
+        subtitle: 'Heavy-Tailed Lomax Mixture Surface',
+        support: '(0, ∞)²', geometryType: 'rect', gridN: 64,
+        palette: ['#1E2845', '#2B538C', '#2E8296', '#55AD7E', '#D99528'],
+        accent: '#2B538C',
+        description: 'Born as a shared-shape scale mixture of independent exponentials, Mardia’s Type II Pareto drapes a steep power-law sheet across the positive quadrant whose heavy diagonal skirt refuses to decay exponentially. Lowering a flattens the tail slowly until variances and correlations diverge.',
+        applications: [
+          { label: 'Reinsurance & Large-Loss Pairs', text: 'Jointly models paired bodily-injury and property claims exceeding policy deductibles.' },
+          { label: 'City & Firm Size Dynamics', text: 'Analyzes heavy-tailed joint distributions of firm revenue and headcount or urban population and income.' },
+          { label: 'Network Traffic Bursts', text: 'Characterizes simultaneously extreme packet sizes and session durations in broadband telemetry.' }
+        ],
+        params: [
+          { key: 'a', label: 'a (shape)', min: 1.5, max: 6.0, step: 0.1, def: 2.8 }
+        ],
+        domain: () => ({ xMin: 0, xMax: 3.0, yMin: 0, yMax: 3.0 }),
+        pdf(x, y, p) {
+          if (x < 0 || y < 0) return 0;
+          return p.a * (p.a + 1) * Math.pow(1 + x + y, -(p.a + 2));
+        },
+        margPDF(t, p) {
+          if (t < 0) return 0;
+          return p.a * Math.pow(1 + t, -(p.a + 1));
+        },
+        depText: p => p.a > 2 ? `ρ = ${(1 / p.a).toFixed(3)}` : 'ρ = ∞ (a ≤ 2)',
+        sample(p) {
+          const g0 = M.sampleGamma(p.a, 1);
+          return [M.sampleExp() / g0, M.sampleExp() / g0];
+        },
+        formula: {
+          joint: `$$f(x,y) = a(a+1)(1 + x + y)^{-(a+2)}$$`,
+          marginal: `$$f_X(x) = a(1+x)^{-(a+1)}, \\quad f_{Y|X}(y|x) = \\frac{a+1}{1+x}\\left(1+\\frac{y}{1+x}\\right)^{-(a+2)}$$`,
+          identity: `$$\\rho(X,Y) = \\frac{1}{a} \\quad (a > 2), \\qquad \\infty \\text{ when } a \\le 2$$`
+        },
+        anatomy: {
+          support: 'Positive quadrant $(0,\\infty)^2$.',
+          marginals: 'Lomax / Pareto Type II on both axes.',
+          moments: '$E[X]=1/(a-1)$ ($a>1$); $\\mathrm{Var}$ finite iff $a>2$.',
+          dependence: 'Exact $\\rho = 1/a$ for $a>2$; infinite/undefined for $a\\le 2$.',
+          limits: 'Contour lines $x + y = c$ are straight parallel diagonal lines.',
+          signature: 'Indigo-to-saffron slope anchored sharply at the origin.'
+        },
+        inTheWild: [
+          { title: 'Excess-of-Loss Reinsurance', text: 'Actuaries price joint layered loss treaties with heavy polynomial tail decay.' },
+          { title: 'Economic Firm Distributions', text: 'Jointly models revenue and asset scale across right-skewed corporate populations.' },
+          { title: 'Packet Burst Telemetry', text: 'Predicts concurrent extreme file sizes and durations in backbone network engineering.' }
+        ],
+        lineage: 'Introduced by K. V. Mardia (1962) in the Annals of Mathematical Statistics as a multivariate extension of Pareto and Lomax (1954) distributions.'
+      },
+      {
+        id: 'gumbel_exp', num: '08', name: 'Gumbel Type I Bivariate Exponential', short: 'Gumbel Exp',
+        eyebrow: 'PLATE 08 · CONTINUOUS · FIRST QUADRANT (0,∞)²',
+        subtitle: 'Antagonistic Exponential Survival Law',
+        support: '(0, ∞)²', geometryType: 'rect', gridN: 64,
+        palette: ['#1C3A32', '#296B60', '#4E9672', '#C98A2B', '#AE3828'],
+        accent: '#296B60',
+        description: 'Introduces a cross-product hazard term θxy into the joint survival exponent exp(−x − y − θxy), gently hollowing mass away from the diagonal while keeping both marginals strictly standard Exponential(1). Reaches an exact negative correlation minimum of ρ ≈ −0.40365 at θ = 1.',
+        applications: [
+          { label: 'Competing Resource Queues', text: 'Models inversely paired service and wait-time components sharing a fixed capacity pool.' },
+          { label: 'Reliability Trade-Offs', text: 'Captures engineering design pairs where extending one subsystem’s endurance shortens the counterpart’s.' },
+          { label: 'Probability Counterexamples', text: 'Classic MSc benchmark proving identical exponential marginals still permit strong negative association.' }
+        ],
+        params: [
+          { key: 'theta', label: 'θ (antagonism)', min: 0.00, max: 1.00, step: 0.05, def: 0.90 }
+        ],
+        domain: () => ({ xMin: 0, xMax: 3.6, yMin: 0, yMax: 3.6 }),
+        pdf(x, y, p) {
+          if (x < 0 || y < 0) return 0;
+          return Math.max(0, ((1 + p.theta * x) * (1 + p.theta * y) - p.theta) * Math.exp(-x - y - p.theta * x * y));
+        },
+        margPDF: t => t >= 0 ? Math.exp(-t) : 0,
+        depText: p => `ρ = ${M.gumbelExpCorr(p.theta).toFixed(4)}`,
+        sample(p) {
+          const x = M.sampleExp(), U = Math.max(1e-10, Math.random()), th = p.theta;
+          const surv = y => (1 + th * y) * Math.exp(-(1 + th * x) * y);
+          // Bracket + bisection safeguarded Newton-Raphson inversion of S_{Y|X}(y|x) = U
+          let lo = 0, hi = 25;
+          let y = Math.min(hi, -Math.log(U) / (1 + th * x));
+          for (let i = 0; i < 18; i++) {
+            const s = surv(y), diff = s - U;
+            if (Math.abs(diff) < 1e-7) break;
+            if (diff > 0) lo = y; else hi = y;
+            const dS = -((1 + th * x) * (1 + th * y) - th) * Math.exp(-(1 + th * x) * y);
+            const next = dS < -1e-10 ? y - diff / dS : 0.5 * (lo + hi);
+            y = (next > lo && next < hi) ? next : 0.5 * (lo + hi);
+          }
+          return [x, y];
+        },
+        formula: {
+          joint: `$$f(x,y) = \\big((1+\\theta x)(1+\\theta y) - \\theta\\big)\\,e^{-x-y-\\theta xy}$$`,
+          marginal: `$$f_X(x) = e^{-x}, \\quad f_{Y|X}(y|x) = \\big((1+\\theta x)(1+\\theta y)-\\theta\\big)e^{-y-\\theta xy}$$`,
+          identity: `$$\\rho(\\theta) = -1 + \\int_0^\\infty \\frac{e^{-x}}{1+\\theta x}\\,dx \\in [-0.40365,\\,0]$$`
+        },
+        anatomy: {
+          support: 'Positive quadrant $(0,\\infty)^2$.',
+          marginals: 'Standard $\\mathrm{Exp}(1)$ on both axes for all $\\theta \\in [0,1]$.',
+          moments: '$E[X]=E[Y]=1$, $\\mathrm{Var}(X)=\\mathrm{Var}(Y)=1$.',
+          dependence: 'Strictly negative association down to $\\rho \\approx -0.40365$.',
+          limits: 'At $\\theta=0$, factors into two independent $\\mathrm{Exp}(1)$ densities.',
+          signature: 'Deep pine-to-vermilion surface hollowed softly away from the diagonal.'
+        },
+        inTheWild: [
+          { title: 'Shared-Capacity Queueing', text: 'Models inverse trade-offs between arrival slack and processing time in packet switches.' },
+          { title: 'Engineering Trade-Offs', text: 'Captures subsystem pairs competing for fixed thermal or power budgets.' },
+          { title: 'Negative Dependence Tests', text: 'Exact benchmark for evaluating rank tests under negative association.' }
+        ],
+        lineage: 'Introduced by Emil J. Gumbel (1960, JASA) alongside his Type II exponential model, highlighting that identical exponential marginals allow strong negative dependence.'
+      },
+      {
+        id: 'bivpoisson', num: '09', name: 'Bivariate Poisson (Common Shock)', short: 'Biv. Poisson',
+        eyebrow: 'PLATE 09 · DISCRETE · LATTICE ℤ≥₀²',
+        subtitle: 'Latent Shared-Event Count Model',
+        support: 'ℤ≥₀²', geometryType: 'discrete', gridN: 11,
+        palette: ['#193252', '#245D91', '#3790B5', '#D99326', '#C24521'],
+        accent: '#245D91',
+        description: 'Constructs two correlated count outcomes by adding a shared latent shock Z₃ ~ Poisson(λ₃) onto two independent baseline counts Z₁ and Z₂. As the common shock grows, the beveled columns shear diagonally along a crisp positive ridge while keeping both marginals strictly Poisson.',
+        applications: [
+          { label: 'Sports Scorelines', text: 'Classic foundation modeling home and away goals linked by shared match tempo.' },
+          { label: 'Insurance Claim Pairs', text: 'Jointly counts bodily-injury and property-damage claims triggered by the same accident event.' },
+          { label: 'Biomedical & Epidemiological Counts', text: 'Models co-occurring disease diagnoses or adverse events sharing an unobserved environmental trigger.' }
+        ],
+        params: [
+          { key: 'l1', label: 'λ₁ (baseline X)', min: 0.5, max: 4.5, step: 0.1, def: 2.0 },
+          { key: 'l2', label: 'λ₂ (baseline Y)', min: 0.5, max: 4.5, step: 0.1, def: 2.0 },
+          { key: 'l3', label: 'λ₃ (common shock)', min: 0.0, max: 4.0, step: 0.1, def: 1.8 }
+        ],
+        domain: p => {
+          const mx = Math.min(11, Math.max(7, Math.ceil(Math.max(p.l1, p.l2) + p.l3 + 3)));
+          return { xMin: 0, xMax: mx, yMin: 0, yMax: mx };
+        },
+        pmf(x, y, p) {
+          if (x < 0 || y < 0) return 0;
+          const { l1, l2, l3 } = p;
+          if (l3 <= 1e-8) return Math.exp(-(l1 + l2) + x * Math.log(l1) + y * Math.log(l2) - M.logFact(x) - M.logFact(y));
+          const kMax = Math.min(x, y);
+          const terms = []; let m = -Infinity;
+          for (let k = 0; k <= kMax; k++) {
+            const lk = -(l1 + l2 + l3) + (x - k) * Math.log(l1) + (y - k) * Math.log(l2) + k * Math.log(l3)
+              - M.logFact(x - k) - M.logFact(y - k) - M.logFact(k);
+            terms.push(lk); if (lk > m) m = lk;
+          }
+          let s = 0; for (let i = 0; i < terms.length; i++) s += Math.exp(terms[i] - m);
+          return Math.exp(m + Math.log(s));
+        },
+        margPMF(t, p, axis) {
+          const lam = (axis === 'x' ? p.l1 : p.l2) + p.l3;
+          return Math.exp(-lam + t * Math.log(lam) - M.logFact(t));
+        },
+        depText: p => `ρ = ${(p.l3 / Math.sqrt((p.l1 + p.l3) * (p.l2 + p.l3))).toFixed(3)}`,
+        sample(p) {
+          const z3 = M.samplePoisson(p.l3);
+          return [M.samplePoisson(p.l1) + z3, M.samplePoisson(p.l2) + z3];
+        },
+        formula: {
+          joint: `$$P(X=x,Y=y) = e^{-(\\lambda_1+\\lambda_2+\\lambda_3)}\\frac{\\lambda_1^x}{x!}\\frac{\\lambda_2^y}{y!}\\sum_{k=0}^{\\min(x,y)}\\binom{x}{k}\\binom{y}{k}k!\\left(\\frac{\\lambda_3}{\\lambda_1\\lambda_2}\\right)^k$$`,
+          marginal: `$$X \\sim \\mathrm{Pois}(\\lambda_1+\\lambda_3), \\quad Y \\sim \\mathrm{Pois}(\\lambda_2+\\lambda_3)$$`,
+          identity: `$$\\mathrm{Cov}(X,Y) = \\lambda_3, \\qquad \\rho = \\frac{\\lambda_3}{\\sqrt{(\\lambda_1+\\lambda_3)(\\lambda_2+\\lambda_3)}}$$`
+        },
+        anatomy: {
+          support: 'Nonnegative integer lattice $\\mathbb{Z}_{\\ge 0}^2$.',
+          marginals: 'Exact Poissons with rates $\\lambda_1+\\lambda_3$ and $\\lambda_2+\\lambda_3$.',
+          moments: '$E[X]=\\mathrm{Var}(X)=\\lambda_1+\\lambda_3$.',
+          dependence: 'Strictly nonnegative correlation driven purely by $\\lambda_3$.',
+          limits: 'Independent Poissons when $\\lambda_3 = 0$.',
+          signature: 'Prussian-blue-to-marigold beveled ceramic prisms with inked edges.'
+        },
+        inTheWild: [
+          { title: 'Football Analytics', text: 'Core scoreline likelihood capturing home advantage alongside shared match-intensity shocks.' },
+          { title: 'Paired Auto Claims', text: 'Counts co-occurring property and injury claims triggered by a single collision.' },
+          { title: 'Epidemiological Surveillance', text: 'Tracks simultaneous outbreaks driven by shared seasonal vectors.' }
+        ],
+        lineage: 'Formulated via trivariate reduction by Campbell (1934) and Teicher (1954), and popularized in modern applied statistics by Karlis & Ntzoufras (2003, JRSS-D).'
+      },
+      {
+        id: 'bivhyper', num: '10', name: 'Bivariate Hypergeometric', short: 'Biv. Hyper',
+        eyebrow: 'PLATE 10 · DISCRETE · FINITE URN POLYGON',
+        subtitle: 'Sampling Without Replacement (3 Types)',
+        support: 'Finite Polygon', geometryType: 'discrete', gridN: 12,
+        palette: ['#3B1829', '#6E2444', '#A33F52', '#CE683E', '#E3A632'],
+        accent: '#A33F52',
+        description: 'Draws n items without replacement from a finite urn of N items containing K₁ type-1, K₂ type-2, and N − K₁ − K₂ type-3 items. Strikingly, its negative correlation ρ = −√[K₁K₂/((N−K₁)(N−K₂))] stays completely independent of the sample size n.',
+        applications: [
+          { label: 'Multi-Defect Quality Control', text: 'Audits batches for counts of critical, minor, and passing defects drawn without replacement.' },
+          { label: 'Ecological Capture–Recapture', text: 'Tracks tagged subspecies simultaneously recovered during finite-population wildlife surveys.' },
+          { label: 'Three-Way Clinical & Ballot Audits', text: 'Evaluates exact joint counts of win/loss/inconclusive samples in small finite-lot audits.' }
+        ],
+        params: [
+          { key: 'N', label: 'N (urn total)', min: 12, max: 30, step: 1, def: 20 },
+          { key: 'K1', label: 'K₁ (type 1)', min: 2, max: 12, step: 1, def: 7 },
+          { key: 'K2', label: 'K₂ (type 2)', min: 2, max: 12, step: 1, def: 7 },
+          { key: 'n', label: 'n (draws)', min: 2, max: 14, step: 1, def: 8 }
+        ],
+        clampParams(p) {
+          p.N = Math.round(M.clamp(p.N, 12, 30));
+          p.K1 = Math.round(M.clamp(p.K1, 2, Math.min(12, p.N - 4)));
+          p.K2 = Math.round(M.clamp(p.K2, 2, Math.min(12, p.N - p.K1 - 2)));
+          p.n = Math.round(M.clamp(p.n, 2, Math.min(14, p.N - 1)));
+        },
+        domain: p => ({ xMin: 0, xMax: Math.min(p.K1, p.n), yMin: 0, yMax: Math.min(p.K2, p.n) }),
+        pmf(x, y, p) {
+          const K3 = p.N - p.K1 - p.K2, z = p.n - x - y;
+          if (x < 0 || x > p.K1 || y < 0 || y > p.K2 || z < 0 || z > K3) return 0;
+          return Math.exp(M.logComb(p.K1, x) + M.logComb(p.K2, y) + M.logComb(K3, z) - M.logComb(p.N, p.n));
+        },
+        margPMF(t, p, axis) {
+          const K = axis === 'x' ? p.K1 : p.K2;
+          if (t < 0 || t > K || p.n - t < 0 || p.n - t > p.N - K) return 0;
+          return Math.exp(M.logComb(K, t) + M.logComb(p.N - K, p.n - t) - M.logComb(p.N, p.n));
+        },
+        depText: p => `ρ = ${(-Math.sqrt((p.K1 * p.K2) / ((p.N - p.K1) * (p.N - p.K2)))).toFixed(3)}`,
+        sample(p) {
+          const urn = [];
+          for (let i = 0; i < p.K1; i++) urn.push(1);
+          for (let i = 0; i < p.K2; i++) urn.push(2);
+          while (urn.length < p.N) urn.push(0);
+          let c1 = 0, c2 = 0;
+          for (let i = 0; i < p.n; i++) {
+            const j = i + Math.floor(Math.random() * (p.N - i));
+            const tmp = urn[i]; urn[i] = urn[j]; urn[j] = tmp;
+            if (urn[i] === 1) c1++; else if (urn[i] === 2) c2++;
+          }
+          return [c1, c2];
+        },
+        formula: {
+          joint: `$$P(X=x,Y=y) = \\frac{\\binom{K_1}{x}\\binom{K_2}{y}\\binom{N-K_1-K_2}{n-x-y}}{\\binom{N}{n}}$$`,
+          marginal: `$$X \\sim \\mathrm{Hyper}(N,K_1,n), \\quad Y \\sim \\mathrm{Hyper}(N,K_2,n)$$`,
+          identity: `$$\\rho(X,Y) = -\\sqrt{\\frac{K_1 K_2}{(N-K_1)(N-K_2)}} \\quad (\\text{independent of } n!)$$`
+        },
+        anatomy: {
+          support: 'Feasible urn polygon: $0\\le x\\le K_1$, $0\\le y\\le K_2$, $0\\le n-x-y\\le N-K_1-K_2$.',
+          marginals: 'Univariate Hypergeometric distributions.',
+          moments: '$E[X]=n\\frac{K_1}{N}$, $\\mathrm{Var}(X)=n\\frac{K_1}{N}\\left(1-\\frac{K_1}{N}\\right)\\frac{N-n}{N-1}$.',
+          dependence: 'Negative correlation completely independent of sample size $n$.',
+          limits: 'As $N\\to\\infty$ with fixed $K_i/N$, approaches the Trinomial distribution.',
+          signature: 'Burgundy-to-ochre beveled columns with inked edges inside a crisp polygon.'
+        },
+        inTheWild: [
+          { title: 'Manufacturing Lot Audits', text: 'Classifies inspected items simultaneously into critical, minor, and defect-free counts.' },
+          { title: 'Ecological Surveys', text: 'Models multi-species recapture counts in closed, finite wildlife habitats.' },
+          { title: 'Risk-Limiting Ballot Audits', text: 'Computes exact finite-population probabilities for three-way vote counts.' }
+        ],
+        lineage: 'The exact multivariate urn extension of classical hypergeometric sampling, foundational to combinatorial probability (Feller, 1957) and finite-population survey inference.'
+      }
+    ];
+
+    /*************************************************************************
+     * 4. STATE
+     *************************************************************************/
+    const state = {
+      view: 'hero', night: false,
+      currentId: 'burr',
+      style: 'strata', showSlice: true, sliceFrac: 0.5, monoTab: 'formula',
+      autoOrbit: false, streaming: false, streamTimer: null,
+      duelA: 'burr', duelB: 'pareto', duelStyle: 'strata',
+      paramsById: {}, gridCache: null,
+      samples: [], sampleMesh: null
+    };
+    PLATES.forEach(p => {
+      const o = {};
+      p.params.forEach(m => { o[m.key] = m.def; });
+      if (p.clampParams) p.clampParams(o);
+      state.paramsById[p.id] = o;
+    });
+    const getPlate = id => PLATES.find(p => p.id === id) || PLATES[0];
+
+    /*************************************************************************
+     * 5. GRID & EXACT NUMERICAL INTEGRAL / SUM
+     *************************************************************************/
+    function computeGrid(plate, p, overrideN) {
+      if (plate.geometryType === 'discrete') {
+        const dom = plate.domain(p);
+        const xs = [], ys = [];
+        for (let x = dom.xMin; x <= dom.xMax; x++) xs.push(x);
+        for (let y = dom.yMin; y <= dom.yMax; y++) ys.push(y);
+        const nx = xs.length, ny = ys.length, z = [];
+        let sum = 0, maxZ = 0;
+        for (let r = 0; r < ny; r++) {
+          const row = [];
+          for (let c = 0; c < nx; c++) {
+            const v = plate.pmf(xs[c], ys[r], p);
+            row.push(v); sum += v; if (v > maxZ) maxZ = v;
+          }
+          z.push(row);
+        }
+        return {
+          xs, ys, z, nx, ny, dx: 1, dy: 1, mass: sum, maxZ: maxZ || 1, rawMax: maxZ,
+          margX: xs.map(x => plate.margPMF(x, p, 'x')),
+          margY: ys.map(y => plate.margPMF(y, p, 'y')),
+          isDiscrete: true, dom
+        };
+      }
+      const N = overrideN || plate.gridN || 64;
+      const dom = plate.domain(p);
+      const xs = M.linspace(dom.xMin, dom.xMax, N);
+      const ys = M.linspace(dom.yMin, dom.yMax, N);
+      const dx = (dom.xMax - dom.xMin) / (N - 1);
+      const dy = (dom.yMax - dom.yMin) / (N - 1);
+      const z = [];
+      let sum = 0, maxZ = 0, rawMax = 0;
+      for (let r = 0; r < N; r++) {
+        const row = [];
+        for (let c = 0; c < N; c++) {
+          const val = plate.pdf(xs[c], ys[r], p);
+          const safe = Number.isFinite(val) && val > 0 ? val : 0;
+          row.push(safe);
+          const rVal = plate.rawPdf ? plate.rawPdf(xs[c], ys[r], p) : safe;
+          if (rVal > rawMax) rawMax = rVal;
+          sum += (Number.isFinite(rVal) ? rVal : safe) * dx * dy;
+          if (safe > maxZ) maxZ = safe;
+        }
+        z.push(row);
+      }
+      return {
+        xs, ys, z, nx: N, ny: N, dx, dy, mass: sum, maxZ: maxZ || 1, rawMax,
+        margX: xs.map(x => plate.margPDF(x, p, 'x')),
+        margY: ys.map(y => plate.margPDF(y, p, 'y')),
+        isDiscrete: false, dom
+      };
+    }
+
+    /*************************************************************************
+     * 6. 2D RISOGRAPH CONTOUR PRINT (VIVID MINERAL PALETTES + INK CONTOURS)
+     *************************************************************************/
+    function drawRisograph(canvas, plate, grid, opts = {}) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(80, Math.round(canvas.clientWidth || opts.w || 320));
+      const h = Math.max(50, Math.round(canvas.clientHeight || opts.h || 200));
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const bgHex = state.night ? '#151412' : '#EAE3D5';
+      ctx.fillStyle = bgHex; ctx.fillRect(0, 0, w, h);
+
+      const { z, nx, ny, maxZ, isDiscrete } = grid;
+      if (isDiscrete) {
+        const pad = 6;
+        const cw = (w - pad * 2) / nx, ch = (h - pad * 2) / ny;
+        for (let r = 0; r < ny; r++) {
+          for (let c = 0; c < nx; c++) {
+            const val = z[r][c];
+            if (val < 1e-5) continue;
+            const t = Math.pow(M.clamp(val / maxZ, 0, 1), 0.72);
+            const rgb = M.sampleRamp(plate.palette, t);
+            ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+            const rx = pad + c * cw + 1, ry = pad + (ny - 1 - r) * ch + 1;
+            const rw = Math.max(2, cw - 2), rh = Math.max(2, ch - 2);
+            const rad = Math.min(4, rw * 0.25, rh * 0.25);
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(rx, ry, rw, rh, rad) : ctx.rect(rx, ry, rw, rh);
+            ctx.fill();
+            ctx.strokeStyle = state.night ? 'rgba(239,234,224,0.28)' : 'rgba(30,25,21,0.38)';
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+      } else {
+        const img = ctx.createImageData(w, h);
+        const data = img.data;
+        const bgRgb = state.night ? [21, 20, 18] : [234, 227, 213];
+        for (let py = 0; py < h; py++) {
+          const fy = (1 - py / (h - 1)) * (ny - 1);
+          const r0 = Math.floor(fy), r1 = Math.min(ny - 1, r0 + 1), fr = fy - r0;
+          for (let px = 0; px < w; px++) {
+            const fx = (px / (w - 1)) * (nx - 1);
+            const c0 = Math.floor(fx), c1 = Math.min(nx - 1, c0 + 1), fc = fx - c0;
+            const idx = (py * w + px) * 4;
+            if (plate.inSupport) {
+              const x = grid.dom.xMin + (px / (w - 1)) * (grid.dom.xMax - grid.dom.xMin);
+              const y = grid.dom.yMin + (1 - py / (h - 1)) * (grid.dom.yMax - grid.dom.yMin);
+              if (!plate.inSupport(x, y)) {
+                data[idx] = bgRgb[0]; data[idx + 1] = bgRgb[1]; data[idx + 2] = bgRgb[2]; data[idx + 3] = 255;
+                continue;
+              }
+            }
+            const val = (z[r0][c0] * (1 - fc) + z[r0][c1] * fc) * (1 - fr) + (z[r1][c0] * (1 - fc) + z[r1][c1] * fc) * fr;
+            const rgb = M.sampleRamp(plate.palette, Math.pow(M.clamp(val / maxZ, 0, 1), 0.78));
+            data[idx] = rgb[0]; data[idx + 1] = rgb[1]; data[idx + 2] = rgb[2]; data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+
+        const levels = []; for (let i = 1; i <= 9; i++) levels.push((i / 10) * maxZ);
+        const segs = M.marchingSquares(z, nx, ny, levels);
+        ctx.save();
+        ctx.strokeStyle = state.night ? 'rgba(239,234,224,0.48)' : 'rgba(25,21,17,0.42)';
+        ctx.lineWidth = opts.lineWidth || 0.9;
+        ctx.beginPath();
+        for (let i = 0; i < segs.length; i++) {
+          const s = segs[i];
+          ctx.moveTo(s.x1 * w, (1 - s.y1) * h);
+          ctx.lineTo(s.x2 * w, (1 - s.y2) * h);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (plate.geometryType === 'simplex') {
+        ctx.strokeStyle = state.night ? 'rgba(239,234,224,0.7)' : 'rgba(25,21,17,0.7)';
+        ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, h); ctx.stroke();
+      } else if (plate.geometryType === 'order_tri') {
+        ctx.strokeStyle = state.night ? 'rgba(239,234,224,0.7)' : 'rgba(25,21,17,0.7)';
+        ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(w, 0); ctx.stroke();
+      }
+
+      if (opts.showSlice) {
+        const sx = state.sliceFrac * w;
+        ctx.save();
+        ctx.strokeStyle = state.night ? '#FFF3D1' : '#11100E';
+        ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    /*************************************************************************
+     * 7. THREE.JS HIGH-CONTRAST LIGHTING, STRATA TEXTURE, AXES & SCULPTURES
+     *************************************************************************/
+    const SPAN = 5.4, HEIGHT = 2.85;
+
+    function configureRenderer(ren) {
+      ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      ren.toneMapping = THREE.ACESFilmicToneMapping;
+      ren.toneMappingExposure = state.night ? 1.08 : 0.94;
+    }
+
+    function disposeGroup(group) {
+      if (!group) return;
+      group.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) {
+          if (Array.isArray(o.material)) o.material.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+          else { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+        }
+      });
+    }
+
+    function addMuseumLights(scene) {
+      const hemi = new THREE.HemisphereLight(0xFFF7EC, state.night ? 0x26211C : 0x8F8577, state.night ? 0.62 : 0.55);
+      scene.add(hemi);
+      const key = new THREE.DirectionalLight(0xFFF7EC, 0.85);
+      key.position.set(6, 11, 7); scene.add(key);
+      const rim = new THREE.DirectionalLight(0xD6E4F0, 0.48);
+      rim.position.set(-7, 5, -6); scene.add(rim);
+    }
+
+    function makeAxisSprite(text) {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 48;
+      const ctx = c.getContext('2d');
+      ctx.font = '600 22px "IBM Plex Mono", monospace';
+      ctx.fillStyle = state.night ? '#D8D0C2' : '#26221D';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, 64, 24);
+      const tex = new THREE.CanvasTexture(c);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      sp.scale.set(1.15, 0.42, 1);
+      return sp;
+    }
+
+    function buildPedestalAndAxes(dom) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(SPAN + 1.1, 0.22, SPAN + 1.1),
+        new THREE.MeshStandardMaterial({ color: state.night ? 0x201D19 : 0xDDD5C5, roughness: 0.88, metalness: 0.02 })
+      );
+      base.position.y = -0.12; g.add(base);
+      const grid = new THREE.GridHelper(SPAN + 0.4, 8, state.night ? 0x4C443B : 0xAEA393, state.night ? 0x2C2722 : 0xC8BEAD);
+      grid.position.y = 0.002; g.add(grid);
+
+      if (dom) {
+        const lineMat = new THREE.LineBasicMaterial({ color: state.night ? 0xD8D0C2 : 0x26221D, transparent: true, opacity: 0.55 });
+        const h = SPAN / 2 + 0.22;
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-h, 0.01, h), new THREE.Vector3(h, 0.01, h)]), lineMat));
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-h, 0.01, h), new THREE.Vector3(-h, 0.01, -h)]), lineMat));
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-h, 0.01, -h), new THREE.Vector3(-h, HEIGHT, -h)]), lineMat));
+
+        const lx = makeAxisSprite(`X · ${dom.xMax.toFixed(1)}`); lx.position.set(0, -0.02, h + 0.45); g.add(lx);
+        const ly = makeAxisSprite(`Y · ${dom.yMax.toFixed(1)}`); ly.position.set(-h - 0.52, -0.02, 0); g.add(ly);
+      }
+      return g;
+    }
+
+    // Crisp topographic contour elevation-band texture for Strata mode
+    function createStrataTexture(plate) {
+      const c = document.createElement('canvas');
+      c.width = 16; c.height = 512;
+      const ctx = c.getContext('2d');
+      const bands = 14;
+      for (let y = 0; y < 512; y++) {
+        const t = 1 - y / 511;
+        const bt = Math.min(1, Math.max(0, Math.floor(t * bands) / (bands - 1)));
+        const rgb = M.sampleRamp(plate.palette, bt);
+        ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+        ctx.fillRect(0, y, 16, 1);
+        if (Math.abs((t * bands) % 1) < 0.065) {
+          ctx.fillStyle = state.night ? 'rgba(245,241,232,0.58)' : 'rgba(26,22,18,0.62)';
+          ctx.fillRect(0, y, 16, 1);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function makeRoundedRectShape(w, r) {
+      const s = new THREE.Shape(), hw = w / 2;
+      s.moveTo(-hw + r, -hw); s.lineTo(hw - r, -hw); s.quadraticCurveTo(hw, -hw, hw, -hw + r);
+      s.lineTo(hw, hw - r); s.quadraticCurveTo(hw, hw, hw - r, hw);
+      s.lineTo(-hw + r, hw); s.quadraticCurveTo(-hw, hw, -hw, hw - r);
+      s.lineTo(-hw, -hw + r); s.quadraticCurveTo(-hw, -hw, -hw + r, -hw);
+      return s;
+    }
+
+    function buildSculpture(plate, p, grid, style, withAxes = true) {
+      const group = new THREE.Group();
+      group.add(buildPedestalAndAxes(withAxes ? grid.dom : null));
+      const { maxZ } = grid;
+
+      // Discrete: Beveled ceramic ExtrudeGeometry columns + dark EdgesGeometry outlines
+      if (plate.geometryType === 'discrete') {
+        const { z, nx, ny } = grid;
+        const step = SPAN / Math.max(nx, ny);
+        const colW = step * 0.72;
+        const geo = new THREE.ExtrudeGeometry(makeRoundedRectShape(colW, colW * 0.14), {
+          depth: 1, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: colW * 0.04, bevelThickness: 0.025
+        });
+        geo.rotateX(-Math.PI / 2);
+        const edgeGeo = new THREE.EdgesGeometry(geo, 22);
+        const edgeMat = new THREE.LineBasicMaterial({
+          color: state.night ? 0xEFEAE0 : 0x1E1915,
+          transparent: true, opacity: state.night ? 0.25 : 0.38
+        });
+        for (let r = 0; r < ny; r++) {
+          for (let c = 0; c < nx; c++) {
+            const val = z[r][c];
+            if (val < 1e-5) continue;
+            const norm = M.clamp(val / maxZ, 0, 1);
+            const h = Math.max(0.05, norm * HEIGHT);
+            const rgb = M.sampleRamp(plate.palette, Math.pow(norm, 0.76));
+            const color = new THREE.Color(`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`);
+            const mat = style === 'draft'
+              ? new THREE.MeshStandardMaterial({ color, wireframe: true, roughness: 0.72, metalness: 0.04 })
+              : new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.04 });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set((c / Math.max(1, nx - 1) - 0.5) * SPAN * 0.86, 0, (0.5 - r / Math.max(1, ny - 1)) * SPAN * 0.86);
+            mesh.scale.set(1, h, 1);
+            group.add(mesh);
+            if (style !== 'draft') {
+              const lines = new THREE.LineSegments(edgeGeo, edgeMat);
+              lines.position.copy(mesh.position); lines.scale.copy(mesh.scale);
+              group.add(lines);
+            }
+          }
+        }
+        return group;
+      }
+
+      // Native Triangular Simplex / Order Statistics Mesh
+      if (plate.geometryType === 'simplex' || plate.geometryType === 'order_tri') {
+        const S = 52, pos = [], col = [], uvs = [], idx = [], vg = [];
+        let vi = 0;
+        for (let i = 0; i <= S; i++) {
+          const row = [];
+          for (let j = 0; j <= S - i; j++) {
+            const u = j / S;
+            const v = plate.geometryType === 'simplex' ? i / S : 1 - i / S;
+            const norm = M.clamp(plate.pdf(u, v, p) / maxZ, 0, 1);
+            pos.push((u - 0.5) * SPAN, norm * HEIGHT, (0.5 - v) * SPAN);
+            uvs.push(0.5, norm);
+            const rgb = M.sampleRamp(plate.palette, Math.pow(norm, 0.78));
+            col.push(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255);
+            row.push(vi++);
+          }
+          vg.push(row);
+        }
+        for (let i = 0; i < S; i++) {
+          const len = S - i;
+          for (let j = 0; j < len; j++) {
+            idx.push(vg[i][j], vg[i][j + 1], vg[i + 1][j]);
+            if (j < len - 1) idx.push(vg[i][j + 1], vg[i + 1][j + 1], vg[i + 1][j]);
+          }
+        }
+        const sRgb = M.sampleRamp(plate.palette, 0.05);
+        const addSkirt = verts => {
+          for (let k = 0; k < verts.length - 1; k++) {
+            const i0 = verts[k], i1 = verts[k + 1], b = pos.length / 3;
+            pos.push(pos[i0 * 3], pos[i0 * 3 + 1], pos[i0 * 3 + 2], pos[i1 * 3], pos[i1 * 3 + 1], pos[i1 * 3 + 2], pos[i0 * 3], 0, pos[i0 * 3 + 2], pos[i1 * 3], 0, pos[i1 * 3 + 2]);
+            uvs.push(0.5, pos[i0 * 3 + 1] / HEIGHT, 0.5, pos[i1 * 3 + 1] / HEIGHT, 0.5, 0, 0.5, 0);
+            for (let t = 0; t < 4; t++) col.push(sRgb[0] / 255, sRgb[1] / 255, sRgb[2] / 255);
+            idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
+          }
+        };
+        addSkirt(vg[0]); addSkirt(vg.map(r => r[0])); addSkirt(vg.map(r => r[r.length - 1]));
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(idx); geo.computeVertexNormals();
+
+        const mat = style === 'strata'
+          ? new THREE.MeshStandardMaterial({ map: createStrataTexture(plate), roughness: 0.72, metalness: 0.04, side: THREE.DoubleSide })
+          : style === 'draft'
+            ? new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+            : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.04, side: THREE.DoubleSide });
+        group.add(new THREE.Mesh(geo, mat));
+        if (style === 'draft') {
+          group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: state.night ? 0xEFEAE0 : 0x1F1C18, wireframe: true, transparent: true, opacity: 0.32 })));
+        }
+        return group;
+      }
+
+      // Rectangular Continuous Surface with Solid Skirts
+      const { z, nx, ny } = grid;
+      const pos = [], col = [], uvs = [], idx = [];
+      for (let r = 0; r < ny; r++) {
+        for (let c = 0; c < nx; c++) {
+          const norm = M.clamp(z[r][c] / maxZ, 0, 1);
+          pos.push((c / (nx - 1) - 0.5) * SPAN, norm * HEIGHT, (0.5 - r / (ny - 1)) * SPAN);
+          uvs.push(0.5, norm);
+          const rgb = M.sampleRamp(plate.palette, Math.pow(norm, 0.78));
+          col.push(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255);
+        }
+      }
+      for (let r = 0; r < ny - 1; r++) {
+        for (let c = 0; c < nx - 1; c++) {
+          const a = r * nx + c, b = a + 1, cc = a + nx, d = cc + 1;
+          idx.push(a, b, cc, b, d, cc);
+        }
+      }
+      const sRgb = M.sampleRamp(plate.palette, 0.04);
+      const addSkirt = verts => {
+        for (let k = 0; k < verts.length - 1; k++) {
+          const i0 = verts[k], i1 = verts[k + 1], b = pos.length / 3;
+          pos.push(pos[i0 * 3], pos[i0 * 3 + 1], pos[i0 * 3 + 2], pos[i1 * 3], pos[i1 * 3 + 1], pos[i1 * 3 + 2], pos[i0 * 3], 0, pos[i0 * 3 + 2], pos[i1 * 3], 0, pos[i1 * 3 + 2]);
+          uvs.push(0.5, pos[i0 * 3 + 1] / HEIGHT, 0.5, pos[i1 * 3 + 1] / HEIGHT, 0.5, 0, 0.5, 0);
+          for (let t = 0; t < 4; t++) col.push(sRgb[0] / 255, sRgb[1] / 255, sRgb[2] / 255);
+          idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
+        }
+      };
+      const rb = [], rt = [], cl = [], cr = [];
+      for (let c = 0; c < nx; c++) { rb.push(c); rt.push((ny - 1) * nx + c); }
+      for (let r = 0; r < ny; r++) { cl.push(r * nx); cr.push(r * nx + nx - 1); }
+      addSkirt(rb); addSkirt(rt); addSkirt(cl); addSkirt(cr);
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(idx); geo.computeVertexNormals();
+
+      const mat = style === 'strata'
+        ? new THREE.MeshStandardMaterial({ map: createStrataTexture(plate), roughness: 0.72, metalness: 0.04, side: THREE.DoubleSide })
+        : style === 'draft'
+          ? new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.36, side: THREE.DoubleSide })
+          : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.04, side: THREE.DoubleSide });
+      group.add(new THREE.Mesh(geo, mat));
+      if (style === 'draft') {
+        group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: state.night ? 0xEFEAE0 : 0x1F1C18, wireframe: true, transparent: true, opacity: 0.32 })));
+      }
+      return group;
+    }
+
+    function buildGlassSlice(grid) {
+      const g = new THREE.Group();
+      if (!state.showSlice || !grid) return g;
+      const xPos = (state.sliceFrac - 0.5) * SPAN;
+      const sheet = new THREE.Mesh(
+        new THREE.PlaneGeometry(SPAN + 0.12, HEIGHT + 0.32),
+        new THREE.MeshBasicMaterial({ color: state.night ? 0xFFF3D1 : 0x11100E, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false })
+      );
+      sheet.rotation.y = Math.PI / 2; sheet.position.set(xPos, HEIGHT * 0.52, 0);
+      g.add(sheet);
+
+      const cIdx = Math.round(state.sliceFrac * (grid.nx - 1));
+      const pts = [];
+      for (let r = 0; r < grid.ny; r++) {
+        pts.push(new THREE.Vector3(xPos, (grid.z[r][cIdx] / grid.maxZ) * HEIGHT + 0.04, (0.5 - r / Math.max(1, grid.ny - 1)) * SPAN));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tube = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 48, 0.032, 6, false),
+        new THREE.MeshBasicMaterial({ color: state.night ? 0xFFF3D1 : 0x11100E })
+      );
+      g.add(tube);
+      return g;
+    }
+
+    /*************************************************************************
+     * 8. HERO, STUDIO & DUEL THREE.JS SCENES
+     *************************************************************************/
+    const heroCanvas = document.getElementById('heroCanvas');
+    const heroRen = new THREE.WebGLRenderer({ canvas: heroCanvas, antialias: true, alpha: true });
+    configureRenderer(heroRen);
+    const heroScene = new THREE.Scene(), heroCam = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    const heroOrb = createOrbitController(heroCam, heroCanvas, { radius: 9.2, theta: 0.78, phi: 1.02, autoRotate: true, autoRotateSpeed: 0.0045, enableZoom: false });
+    addMuseumLights(heroScene);
+    let heroGroup = null;
+
+    function buildHeroSculpture() {
+      const plate = getPlate('burr'), p = state.paramsById.burr;
+      const grid = computeGrid(plate, p, 56);
+      if (heroGroup) { heroScene.remove(heroGroup); disposeGroup(heroGroup); }
+      heroGroup = buildSculpture(plate, p, grid, 'strata', false);
+      heroGroup.position.x = window.innerWidth < 900 ? 0 : 1.75;
+      heroScene.add(heroGroup);
+    }
+
+    const studioCanvas = document.getElementById('studioCanvas');
+    const studioRen = new THREE.WebGLRenderer({ canvas: studioCanvas, antialias: true, alpha: true });
+    configureRenderer(studioRen);
+    const studioScene = new THREE.Scene(), studioCam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    const studioOrb = createOrbitController(studioCam, studioCanvas, { radius: 9.4, theta: 0.78, phi: 0.98 });
+    addMuseumLights(studioScene);
+    let studioGroup = null, sliceGroup = null;
+
+    // InstancedMesh Physics Spheres (Obsidian Ink light mode / Brushed Brass dark mode)
+    const MAX_SAMPLES = 1500;
+    const sphereGeo = new THREE.SphereGeometry(0.056, 8, 8);
+    const dummy = new THREE.Object3D();
+
+    function ensureSampleMesh() {
+      if (state.sampleMesh) { studioScene.remove(state.sampleMesh); state.sampleMesh.material.dispose(); state.sampleMesh = null; }
+      const col = state.night ? 0xF0CA6C : 0x181512;
+      state.sampleMesh = new THREE.InstancedMesh(sphereGeo, new THREE.MeshStandardMaterial({ color: col, roughness: 0.38, metalness: state.night ? 0.45 : 0.05 }), MAX_SAMPLES);
+      state.sampleMesh.count = 0; studioScene.add(state.sampleMesh);
+    }
+    function dropSamples(count = 600) {
+      const plate = getPlate(state.currentId), p = state.paramsById[plate.id], grid = state.gridCache;
+      if (!grid) return;
+      if (!state.sampleMesh) ensureSampleMesh();
+      const dom = grid.dom;
+      for (let i = 0; i < count; i++) {
+        const [x, y] = plate.sample(p);
+        const u = (x - dom.xMin) / Math.max(1e-6, dom.xMax - dom.xMin);
+        const v = (y - dom.yMin) / Math.max(1e-6, dom.yMax - dom.yMin);
+        if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+        const val = plate.geometryType === 'discrete' ? plate.pmf(Math.round(x), Math.round(y), p) : plate.pdf(x, y, p);
+        const yTarget = M.clamp((val / grid.maxZ) * HEIGHT, 0, HEIGHT) + 0.06;
+        const sp = plate.geometryType === 'discrete' ? 0.86 : 1.0;
+        state.samples.push({ x3: (u - 0.5) * SPAN * sp, z3: (0.5 - v) * SPAN * sp, yTarget, yCurr: yTarget + 1.8 + Math.random() * 2.0, vy: 0 });
+      }
+      while (state.samples.length > MAX_SAMPLES) state.samples.shift();
+      syncSampleBuffer();
+      document.getElementById('mcPill').textContent = `${state.samples.length} samples`;
+    }
+    function clearSamples() {
+      state.samples = []; if (state.sampleMesh) state.sampleMesh.count = 0;
+      document.getElementById('mcPill').textContent = '0 samples';
+    }
+    function syncSampleBuffer() {
+      if (!state.sampleMesh) return;
+      state.sampleMesh.count = state.samples.length;
+      for (let i = 0; i < state.samples.length; i++) {
+        const s = state.samples[i]; dummy.position.set(s.x3, s.yCurr, s.z3); dummy.updateMatrix();
+        state.sampleMesh.setMatrixAt(i, dummy.matrix);
+      }
+      state.sampleMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // Duel Scenes
+    const duelCanvasA = document.getElementById('duelCanvasA'), duelCanvasB = document.getElementById('duelCanvasB');
+    const duelRenA = new THREE.WebGLRenderer({ canvas: duelCanvasA, antialias: true, alpha: true });
+    const duelRenB = new THREE.WebGLRenderer({ canvas: duelCanvasB, antialias: true, alpha: true });
+    configureRenderer(duelRenA); configureRenderer(duelRenB);
+    const duelSceneA = new THREE.Scene(), duelSceneB = new THREE.Scene();
+    const duelCamA = new THREE.PerspectiveCamera(40, 1, 0.1, 100), duelCamB = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    const duelOrbA = createOrbitController(duelCamA, duelCanvasA, { radius: 9.4, theta: 0.78, phi: 0.98 });
+    const duelOrbB = createOrbitController(duelCamB, duelCanvasB, { radius: 9.4, theta: 0.78, phi: 0.98 });
+    addMuseumLights(duelSceneA); addMuseumLights(duelSceneB);
+    let duelGroupA = null, duelGroupB = null;
+
+    /*************************************************************************
+     * 9. SVG MINI-PLOTS (MARGINALS & CONDITIONAL SLICE)
+     *************************************************************************/
+    function renderSvgCurve(svgEl, vals, color, w, h, markerFrac = null) {
+      const maxV = Math.max(1e-6, ...vals);
+      const pad = 6, plotH = h - pad * 2, step = w / Math.max(1, vals.length - 1);
+      const pts = vals.map((v, i) => `${(i * step).toFixed(1)},${(h - pad - (v / maxV) * plotH).toFixed(1)}`);
+      const area = `M0,${h - pad} L${pts.join(' L')} L${w},${h - pad} Z`;
+      const stroke = `M${pts.join(' L')}`;
+      const marker = markerFrac !== null
+        ? `<line x1="${(markerFrac * w).toFixed(1)}" y1="0" x2="${(markerFrac * w).toFixed(1)}" y2="${h}" stroke="${state.night ? '#FFF3D1' : '#11100E'}" stroke-width="1.4" stroke-dasharray="3,2"/>`
+        : '';
+      svgEl.innerHTML = `<path d="${area}" fill="${color}" fill-opacity="0.26"/><path d="${stroke}" fill="none" stroke="${color}" stroke-width="2"/>${marker}`;
+    }
+
+    function render2DLinked() {
+      const plate = getPlate(state.currentId), grid = state.gridCache;
+      if (!grid) return;
+      drawRisograph(document.getElementById('risoCanvas'), plate, grid, { showSlice: state.showSlice });
+      renderSvgCurve(document.getElementById('margXSvg'), grid.margX, plate.accent, 180, 68, state.sliceFrac);
+      renderSvgCurve(document.getElementById('margYSvg'), grid.margY, plate.accent, 180, 68, null);
+
+      const cIdx = Math.round(state.sliceFrac * (grid.nx - 1));
+      const x0 = grid.xs[cIdx];
+      const condRaw = grid.ys.map((_, r) => grid.z[r][cIdx]);
+      const sumC = condRaw.reduce((a, b) => a + b * grid.dy, 0);
+      const condNorm = sumC > 1e-8 ? condRaw.map(v => v / sumC) : condRaw;
+      renderSvgCurve(document.getElementById('condSvg'), condNorm, plate.accent, 360, 74, null);
+
+      document.getElementById('sliceVal').textContent = grid.isDiscrete ? String(x0) : x0.toFixed(2);
+      document.getElementById('margXTag').textContent = plate.support;
+      document.getElementById('margYTag').textContent = plate.support;
+      if (plate.condBounds) {
+        const [a, b] = plate.condBounds(x0);
+        document.getElementById('condRangeTag').textContent = `y ∈ (${a.toFixed(2)}, ${b.toFixed(2)})`;
+      } else {
+        document.getElementById('condRangeTag').textContent = `peak ${Math.max(...condNorm).toFixed(2)}`;
+      }
+    }
+
+    /*************************************************************************
+     * 10. STUDIO, EXHIBITION & DUEL CONTROLLERS
+     *************************************************************************/
+    function updateStudioGeometry() {
+      const plate = getPlate(state.currentId), p = state.paramsById[plate.id];
+      const grid = computeGrid(plate, p);
+      state.gridCache = grid;
+      if (studioGroup) { studioScene.remove(studioGroup); disposeGroup(studioGroup); }
+      if (sliceGroup) { studioScene.remove(sliceGroup); disposeGroup(sliceGroup); }
+      studioGroup = buildSculpture(plate, p, grid, state.style, true);
+      sliceGroup = buildGlassSlice(grid);
+      studioScene.add(studioGroup); studioScene.add(sliceGroup);
+
+      document.getElementById('supportPill').textContent = plate.support;
+      document.getElementById('massPill').textContent = plate.geometryType === 'discrete' ? `Σ P ≈ ${grid.mass.toFixed(3)}` : `∬ f dx dy ≈ ${grid.mass.toFixed(2)}`;
+      document.getElementById('depPill').textContent = plate.depText(p);
+      const showCap = plate.capZ && grid.rawMax > plate.capZ;
+      document.getElementById('capPill').style.display = showCap ? 'inline-block' : 'none';
+      if (showCap) document.getElementById('capPill').textContent = `Relief capped at ${plate.capZ.toFixed(1)}`;
+      render2DLinked();
+    }
+
+    function buildStudioSliders(plate) {
+      const p = state.paramsById[plate.id];
+      const el = document.getElementById('sliderList');
+      el.innerHTML = plate.params.map(m => `
+        <div class="slider-row">
+          <div class="slider-top"><label for="sl_${m.key}">${m.label}</label><span class="slider-val" id="sv_${m.key}">${Number(p[m.key]).toFixed(m.step >= 1 ? 0 : 2)}</span></div>
+          <input id="sl_${m.key}" class="hair-slider" data-k="${m.key}" type="range" min="${m.min}" max="${m.max}" step="${m.step}" value="${p[m.key]}" />
+        </div>`).join('');
+      el.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
+        p[inp.dataset.k] = parseFloat(inp.value);
+        if (plate.clampParams) plate.clampParams(p);
+        plate.params.forEach(m => {
+          const iEl = document.getElementById(`sl_${m.key}`), vEl = document.getElementById(`sv_${m.key}`);
+          if (iEl) iEl.value = p[m.key];
+          if (vEl) vEl.textContent = Number(p[m.key]).toFixed(m.step >= 1 ? 0 : 2);
+        });
+        clearSamples(); updateStudioGeometry();
+      }));
+    }
+
+    function renderMonograph() {
+      const plate = getPlate(state.currentId), box = document.getElementById('monoContent');
+      if (state.monoTab === 'formula') {
+        box.innerHTML = `<div class="formula-grid">
+          <div class="formula-card full"><div class="anatomy-k">Joint PDF / PMF</div><div class="formula-math">${plate.formula.joint}</div></div>
+          <div class="formula-card"><div class="anatomy-k">Marginals &amp; Conditional</div><div class="formula-math">${plate.formula.marginal}</div></div>
+          <div class="formula-card"><div class="anatomy-k">Key Identity</div><div class="formula-math">${plate.formula.identity}</div></div>
+        </div>`;
+      } else if (state.monoTab === 'anatomy') {
+        const a = plate.anatomy;
+        box.innerHTML = `<div class="anatomy-grid">
+          <div class="anatomy-item"><div class="anatomy-k">Support</div><div class="anatomy-v">${a.support}</div></div>
+          <div class="anatomy-item"><div class="anatomy-k">Marginals</div><div class="anatomy-v">${a.marginals}</div></div>
+          <div class="anatomy-item"><div class="anatomy-k">Exact Moments</div><div class="anatomy-v">${a.moments}</div></div>
+          <div class="anatomy-item"><div class="anatomy-k">Dependence &amp; Tail</div><div class="anatomy-v">${a.dependence}</div></div>
+          <div class="anatomy-item"><div class="anatomy-k">Special / Limiting Cases</div><div class="anatomy-v">${a.limits}</div></div>
+          <div class="anatomy-item"><div class="anatomy-k">Geometric Signature</div><div class="anatomy-v">${a.signature}</div></div>
+        </div>`;
+      } else if (state.monoTab === 'wild') {
+        box.innerHTML = `<div class="wild-grid">${plate.inTheWild.map(w => `<div class="wild-card"><h4>${w.title}</h4><p>${w.text}</p></div>`).join('')}</div>`;
+      } else {
+        box.innerHTML = `<div class="lineage-box"><p style="margin:0">${plate.lineage}</p></div>`;
+      }
+      if (window.MathJax && window.MathJax.typesetPromise) MathJax.typesetPromise([box]).catch(() => {});
+    }
+
+    function selectPlate(id, openStudio = true) {
+      const plate = getPlate(id);
+      state.currentId = plate.id;
+      document.documentElement.style.setProperty('--accent', plate.accent);
+      document.getElementById('plateSelect').value = plate.id;
+      document.getElementById('introEyebrow').textContent = plate.eyebrow;
+      document.getElementById('introPalette').style.background = `linear-gradient(90deg,${plate.palette.join(',')})`;
+      document.getElementById('introTitle').textContent = plate.name;
+      document.getElementById('introSub').textContent = plate.subtitle;
+      document.getElementById('introDesc').textContent = plate.description;
+      document.getElementById('introApps').innerHTML = plate.applications.map(a =>
+        `<li class="app-item"><span class="app-dot"></span><div><strong>${a.label}:</strong> <span>${a.text}</span></div></li>`
+      ).join('');
+      ensureSampleMesh(); clearSamples();
+      buildStudioSliders(plate); renderMonograph();
+      if (openStudio && state.view !== 'studio') switchView('studio');
+      resizeStudio(); updateStudioGeometry();
+      if (openStudio) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildHeroFilmstrip() {
+      const el = document.getElementById('heroFilmstrip');
+      el.innerHTML = PLATES.map(p => `<button class="film-card" data-id="${p.id}" type="button"><canvas></canvas><div class="film-label"><span class="film-num">${p.num}</span><span class="film-name">${p.short}</span></div></button>`).join('');
+      el.querySelectorAll('.film-card').forEach(btn => {
+        const plate = getPlate(btn.dataset.id);
+        drawRisograph(btn.querySelector('canvas'), plate, computeGrid(plate, state.paramsById[plate.id], 30), { w: 128, h: 70, lineWidth: 0.65 });
+        btn.addEventListener('click', () => selectPlate(plate.id, true));
+      });
+    }
+
+    function buildExhibition() {
+      const el = document.getElementById('exhGrid');
+      const pattern = ['wide', 'narrow', '', '', 'narrow', 'wide', '', '', 'wide', 'narrow'];
+      el.innerHTML = PLATES.map((p, i) => `
+        <button class="exh-plate ${pattern[i] || ''}" data-id="${p.id}" type="button">
+          <div class="exh-top">
+            <div class="exh-title-row"><span class="exh-title">${p.name}</span><span class="exh-num">${p.num}</span></div>
+            <p class="exh-desc">${p.description}</p>
+            <div class="exh-tags">${p.applications.map(a => `<span class="exh-tag">${a.label}</span>`).join('')}</div>
+          </div>
+          <div class="exh-canvas-wrap"><canvas></canvas></div>
+          <div class="exh-foot">
+            <span style="display:inline-flex;align-items:center;gap:8px;"><span class="palette-bar" style="background:linear-gradient(90deg,${p.palette.join(',')});"></span>${p.support}</span>
+            <span style="color:var(--ink);">Open in Studio →</span>
+          </div>
+        </button>`).join('');
+      el.querySelectorAll('.exh-plate').forEach(card => {
+        const plate = getPlate(card.dataset.id);
+        drawRisograph(card.querySelector('canvas'), plate, computeGrid(plate, state.paramsById[plate.id], 46), { w: 560, h: 350, lineWidth: 0.9 });
+        card.addEventListener('click', () => selectPlate(plate.id, true));
+      });
+    }
+
+    function updateDuelSide(side) {
+      const id = side === 'A' ? state.duelA : state.duelB;
+      const plate = getPlate(id), p = state.paramsById[id];
+      const grid = computeGrid(plate, p, 44);
+      document.getElementById(`duelMetric${side}`).textContent = plate.depText(p);
+      document.getElementById(`duelDesc${side}`).textContent = plate.description.split('.')[0] + '.';
+      document.getElementById(`duelApps${side}`).textContent = plate.applications.slice(0, 2).map(a => a.label).join(' · ');
+
+      const scene = side === 'A' ? duelSceneA : duelSceneB;
+      const ren = side === 'A' ? duelRenA : duelRenB;
+      const cam = side === 'A' ? duelCamA : duelCamB;
+      const canvas = side === 'A' ? duelCanvasA : duelCanvasB;
+      if (side === 'A') { if (duelGroupA) { scene.remove(duelGroupA); disposeGroup(duelGroupA); } duelGroupA = buildSculpture(plate, p, grid, state.duelStyle, true); scene.add(duelGroupA); }
+      else { if (duelGroupB) { scene.remove(duelGroupB); disposeGroup(duelGroupB); } duelGroupB = buildSculpture(plate, p, grid, state.duelStyle, true); scene.add(duelGroupB); }
+
+      const box = canvas.parentElement;
+      if (box.clientWidth > 0) { ren.setSize(box.clientWidth, box.clientHeight, false); cam.aspect = box.clientWidth / box.clientHeight; cam.updateProjectionMatrix(); }
+
+      const m = plate.params[0];
+      const wrap = document.getElementById(`duelSlider${side}`);
+      wrap.innerHTML = `<div class="slider-row"><div class="slider-top"><label>${m.label}</label><span class="slider-val" style="color:${plate.accent}">${Number(p[m.key]).toFixed(m.step >= 1 ? 0 : 2)}</span></div><input class="hair-slider" type="range" min="${m.min}" max="${m.max}" step="${m.step}" value="${p[m.key]}" /></div>`;
+      wrap.querySelector('input').addEventListener('input', e => {
+        p[m.key] = parseFloat(e.target.value); if (plate.clampParams) plate.clampParams(p);
+        updateDuelSide(side);
+      });
+    }
+
+    function resizeHero() {
+      const w = window.innerWidth, h = window.innerHeight;
+      heroRen.setSize(w, h, false); heroCam.aspect = w / h; heroCam.updateProjectionMatrix();
+      if (heroGroup) heroGroup.position.x = w < 900 ? 0 : 1.75;
+    }
+    function resizeStudio() {
+      const wrap = document.getElementById('studioStageWrap');
+      const w = Math.max(120, wrap.clientWidth), h = Math.max(120, wrap.clientHeight);
+      studioRen.setSize(w, h, false); studioCam.aspect = w / h; studioCam.updateProjectionMatrix();
+    }
+
+    function switchView(v) {
+      state.view = v;
+      document.querySelectorAll('.app-view').forEach(s => s.classList.remove('active'));
+      document.getElementById(v + 'View').classList.add('active');
+      document.getElementById('topNav').classList.toggle('hidden-on-hero', v === 'hero');
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
+      if (v === 'hero') { resizeHero(); buildHeroSculpture(); }
+      if (v === 'studio') { resizeStudio(); updateStudioGeometry(); }
+      if (v === 'exhibition') buildExhibition();
+      if (v === 'duel') { updateDuelSide('A'); updateDuelSide('B'); }
+    }
+
+    function toggleTheme() {
+      state.night = !state.night;
+      document.body.classList.toggle('gallery-night', state.night);
+      const icon = state.night ? '☀' : '☾';
+      document.getElementById('themeIcon').textContent = icon;
+      document.getElementById('heroThemeIcon').textContent = icon;
+      configureRenderer(heroRen); configureRenderer(studioRen); configureRenderer(duelRenA); configureRenderer(duelRenB);
+      ensureSampleMesh(); syncSampleBuffer();
+      if (state.view === 'hero') { buildHeroSculpture(); buildHeroFilmstrip(); }
+      if (state.view === 'studio') updateStudioGeometry();
+      if (state.view === 'exhibition') buildExhibition();
+      if (state.view === 'duel') { updateDuelSide('A'); updateDuelSide('B'); }
+    }
+
+    // Wire Controls
+    const optsHtml = PLATES.map(p => `<option value="${p.id}">${p.num} · ${p.short}</option>`).join('');
+    document.getElementById('plateSelect').innerHTML = optsHtml;
+    document.getElementById('duelSelectA').innerHTML = optsHtml;
+    document.getElementById('duelSelectB').innerHTML = optsHtml;
+    document.getElementById('duelSelectA').value = state.duelA;
+    document.getElementById('duelSelectB').value = state.duelB;
+
+    document.getElementById('brandBtn').addEventListener('click', () => switchView('hero'));
+    document.getElementById('enterStudioBtn').addEventListener('click', () => selectPlate('burr', true));
+    document.getElementById('heroExhBtn').addEventListener('click', () => switchView('exhibition'));
+    document.getElementById('heroDuelBtn').addEventListener('click', () => switchView('duel'));
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+    document.getElementById('heroThemeToggle').addEventListener('click', toggleTheme);
+    document.querySelectorAll('.nav-tab').forEach(t => t.addEventListener('click', () => t.dataset.view === 'studio' ? selectPlate(state.currentId, true) : switchView(t.dataset.view)));
+    document.getElementById('plateSelect').addEventListener('change', e => selectPlate(e.target.value, true));
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      const i = PLATES.findIndex(p => p.id === state.currentId);
+      selectPlate(PLATES[(i - 1 + PLATES.length) % PLATES.length].id, true);
+    });
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      const i = PLATES.findIndex(p => p.id === state.currentId);
+      selectPlate(PLATES[(i + 1) % PLATES.length].id, true);
+    });
+    document.querySelectorAll('.stage-tl [data-style]').forEach(btn => btn.addEventListener('click', () => {
+      state.style = btn.dataset.style;
+      document.querySelectorAll('.stage-tl [data-style]').forEach(b => b.classList.toggle('active', b === btn));
+      updateStudioGeometry();
+    }));
+    document.getElementById('sliceToggleBtn').addEventListener('click', function () {
+      state.showSlice = !state.showSlice; this.classList.toggle('active', state.showSlice);
+      if (sliceGroup) { studioScene.remove(sliceGroup); disposeGroup(sliceGroup); }
+      sliceGroup = buildGlassSlice(state.gridCache); studioScene.add(sliceGroup);
+      render2DLinked();
+    });
+    document.getElementById('drop600Btn').addEventListener('click', () => dropSamples(600));
+    document.getElementById('clearBtn').addEventListener('click', clearSamples);
+    document.getElementById('streamBtn').addEventListener('click', function () {
+      state.streaming = !state.streaming; this.classList.toggle('active', state.streaming);
+      if (state.streaming) state.streamTimer = setInterval(() => { if (state.view === 'studio') dropSamples(25); }, 360);
+      else clearInterval(state.streamTimer);
+    });
+    document.getElementById('autoOrbitBtn').addEventListener('click', function () {
+      state.autoOrbit = !state.autoOrbit; studioOrb.autoRotate.enabled = state.autoOrbit;
+      this.classList.toggle('active', state.autoOrbit);
+    });
+    document.getElementById('resetCamBtn').addEventListener('click', () => studioOrb.reset(9.4, 0.78, 0.98));
+    document.getElementById('resetParamsBtn').addEventListener('click', () => {
+      const plate = getPlate(state.currentId);
+      plate.params.forEach(m => { state.paramsById[plate.id][m.key] = m.def; });
+      if (plate.clampParams) plate.clampParams(state.paramsById[plate.id]);
+      buildStudioSliders(plate); clearSamples(); updateStudioGeometry();
+    });
+    document.getElementById('sliceSlider').addEventListener('input', e => {
+      state.sliceFrac = parseFloat(e.target.value);
+      if (sliceGroup) { studioScene.remove(sliceGroup); disposeGroup(sliceGroup); }
+      sliceGroup = buildGlassSlice(state.gridCache); studioScene.add(sliceGroup);
+      render2DLinked();
+    });
+    const risoBox = document.getElementById('risoBox');
+    let scrubbing = false;
+    const scrub = e => {
+      const r = risoBox.getBoundingClientRect();
+      state.sliceFrac = M.clamp((e.clientX - r.left) / r.width, 0, 1);
+      document.getElementById('sliceSlider').value = String(state.sliceFrac);
+      if (sliceGroup) { studioScene.remove(sliceGroup); disposeGroup(sliceGroup); }
+      sliceGroup = buildGlassSlice(state.gridCache); studioScene.add(sliceGroup);
+      render2DLinked();
+    };
+    risoBox.addEventListener('pointerdown', e => { scrubbing = true; scrub(e); });
+    window.addEventListener('pointermove', e => { if (scrubbing) scrub(e); });
+    window.addEventListener('pointerup', () => { scrubbing = false; });
+
+    document.querySelectorAll('.mono-tab').forEach(tab => tab.addEventListener('click', () => {
+      state.monoTab = tab.dataset.tab;
+      document.querySelectorAll('.mono-tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderMonograph();
+    }));
+
+    document.getElementById('duelSelectA').addEventListener('change', e => { state.duelA = e.target.value; updateDuelSide('A'); });
+    document.getElementById('duelSelectB').addEventListener('change', e => { state.duelB = e.target.value; updateDuelSide('B'); });
+    document.querySelectorAll('[data-duel-style]').forEach(btn => btn.addEventListener('click', () => {
+      state.duelStyle = btn.dataset.duelStyle;
+      document.querySelectorAll('[data-duel-style]').forEach(b => b.classList.toggle('active', b === btn));
+      updateDuelSide('A'); updateDuelSide('B');
+    }));
+    document.getElementById('duelResetBtn').addEventListener('click', () => { duelOrbA.reset(9.4, 0.78, 0.98); duelOrbB.reset(9.4, 0.78, 0.98); });
+
+    window.addEventListener('keydown', e => {
+      if (state.view !== 'studio') return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+      const i = PLATES.findIndex(p => p.id === state.currentId);
+      if (e.key === 'ArrowRight') selectPlate(PLATES[(i + 1) % PLATES.length].id, true);
+      if (e.key === 'ArrowLeft') selectPlate(PLATES[(i - 1 + PLATES.length) % PLATES.length].id, true);
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => { if (state.view === 'studio') { resizeStudio(); render2DLinked(); } }).observe(document.getElementById('studioStageWrap'));
+    }
+    window.addEventListener('resize', () => {
+      if (state.view === 'hero') resizeHero();
+      if (state.view === 'studio') { resizeStudio(); render2DLinked(); }
+      if (state.view === 'duel') { updateDuelSide('A'); updateDuelSide('B'); }
+    });
+
+    /*************************************************************************
+     * 11. ANIMATION LOOP (Only renders active view) & BOOT
+     *************************************************************************/
+    function animate() {
+      requestAnimationFrame(animate);
+      if (state.view === 'hero') {
+        heroOrb.update(); heroRen.render(heroScene, heroCam);
+      } else if (state.view === 'studio') {
+        let moved = false;
+        for (let i = 0; i < state.samples.length; i++) {
+          const s = state.samples[i];
+          if (s.yCurr > s.yTarget || Math.abs(s.vy) > 0.001) {
+            s.vy -= 0.009; s.yCurr += s.vy;
+            if (s.yCurr <= s.yTarget) { s.yCurr = s.yTarget; s.vy = Math.abs(s.vy) > 0.03 ? -s.vy * 0.28 : 0; }
+            moved = true;
+          }
+        }
+        if (moved) syncSampleBuffer();
+        studioOrb.update(); studioRen.render(studioScene, studioCam);
+      } else if (state.view === 'duel') {
+        duelOrbA.update(); duelOrbB.update();
+        duelRenA.render(duelSceneA, duelCamA); duelRenB.render(duelSceneB, duelCamB);
+      }
+    }
+
+    resizeHero(); buildHeroSculpture(); buildHeroFilmstrip(); animate();
+  </script>
+</body>
+</html>
