@@ -22,6 +22,8 @@ Rajagiri College of Social Sciences, Kochi
 
 * **Linked 2D & 3D Mathematics:** Scrubbing $(x_0, y_0)$ on the 2D Risograph contour plot dynamically moves both 3D slice planes, updates both marginal distributions, recomputes conditional curves $f_{Y\vert{}X}(y \mid x_0)$ and $f_{X\vert{}Y}(x \mid y_0)$, and displays the live joint CDF $F(x_0, y_0)$.
 
+* Live Demo: https://github.com/devikaaprabhu/Form-and-Chance-atlas
+
 * **Complete Statistical Reference (4 Tabs per Plate):**
 
   * **Formula:** Joint PDF/PMF, Joint CDF, Marginals, Conditionals, Moment Generating Function (MGF), Characteristic Function (CF), and structural identities rendered via MathJax.
