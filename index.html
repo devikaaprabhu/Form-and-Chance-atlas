@@ -494,6 +494,69 @@
     .wild-card p { font-size: 0.86rem; line-height: 1.58; color: var(--ink-muted); margin: 0; }
     .lineage-box { max-width: 900px; font-size: 0.94rem; line-height: 1.72; color: var(--ink); }
 
+    /* Added editorial components (matching exact Atlas tokens) */
+    .slice-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .riso-meta-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 6px;
+    }
+    .cdf-badge {
+      font-family: var(--font-mono); font-size: 0.62rem; color: var(--accent);
+      font-weight: 500; letter-spacing: 0.02em;
+    }
+    .moments-panel {
+      background: var(--surface); border: 1px solid var(--rule);
+      border-radius: 6px; padding: 14px 18px; margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .moments-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 12px; margin-bottom: 10px;
+    }
+    .moments-table {
+      width: 100%; border-collapse: collapse; font-size: 0.84rem;
+    }
+    .moments-table th {
+      font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--ink-muted); font-weight: 500;
+      text-align: left; padding: 6px 10px 8px 0; border-bottom: 1px solid var(--rule-strong);
+    }
+    .moments-table td {
+      padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule);
+      color: var(--ink); vertical-align: middle;
+    }
+    .moments-table tr:last-child td { border-bottom: none; }
+    .moments-table td.m-sym { font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-muted); white-space: nowrap; }
+    .moments-table td.m-val { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); font-weight: 500; white-space: nowrap; }
+    .param-effects-panel {
+      background: var(--surface); border: 1px solid var(--rule);
+      border-radius: 6px; padding: 14px 18px; margin-top: 18px;
+    }
+    .param-effects-list {
+      list-style: none; margin: 8px 0 0 0; padding: 0;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 22px;
+    }
+    .param-effects-list li {
+      font-size: 0.85rem; line-height: 1.54; color: var(--ink);
+      border-left: 2px solid var(--accent); padding-left: 10px;
+    }
+    .param-effects-list li strong {
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); font-weight: 600;
+    }
+    .ref-list {
+      list-style: none; margin: 16px 0 0 0; padding: 14px 0 0 0;
+      border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 9px;
+    }
+    .ref-list li {
+      font-size: 0.84rem; line-height: 1.58; color: var(--ink-muted);
+      padding-left: 18px; text-indent: -18px;
+    }
+    .ref-list li em { color: var(--ink); font-style: italic; }
+    .formula-note {
+      font-size: 0.79rem; line-height: 1.5; color: var(--ink-muted); margin: 6px 0 0 0;
+    }
+
+
     /* ==================== 3. EXHIBITION VIEW ==================== */
     #exhibitionView {
       padding: calc(var(--nav-h) + 32px) clamp(16px, 4vw, 56px) 72px;
@@ -621,7 +684,7 @@
     <canvas id="heroCanvas"></canvas>
     <div class="hero-top-right">
       <button id="heroThemeToggle" class="theme-pill" type="button" aria-label="Toggle Gallery Night">
-        <span id="heroThemeIcon">☾</span><span>Gallery Night</span>
+        <span id="heroThemeIcon">☾</span><span id="heroThemeText">Gallery Night</span>
       </button>
     </div>
 
@@ -710,38 +773,53 @@
             <button id="resetParamsBtn" class="text-btn" type="button">RESET</button>
           </div>
           <div id="sliderList" class="slider-list"></div>
-          <div class="slider-row" style="margin-top:12px;">
-            <div class="slider-top">
-              <label for="sliceSlider">Slice x₀</label>
-              <span class="slider-val" id="sliceVal">0.00</span>
+          <div class="slice-pair">
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="sliceSlider" id="sliceXLabel">Slice x<sub>0</sub></label>
+                <span class="slider-val" id="sliceVal">0.00</span>
+              </div>
+              <input id="sliceSlider" class="hair-slider" type="range" min="0" max="1" step="0.01" value="0.5" />
             </div>
-            <input id="sliceSlider" class="hair-slider" type="range" min="0" max="1" step="0.01" value="0.5" />
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="sliceYSlider" id="sliceYLabel">Slice y<sub>0</sub></label>
+                <span class="slider-val" id="sliceYVal">0.00</span>
+              </div>
+              <input id="sliceYSlider" class="hair-slider" type="range" min="0" max="1" step="0.01" value="0.5" />
+            </div>
           </div>
         </div>
 
         <div class="rail-sec">
-          <div class="rail-head" style="margin-bottom:6px;">
+          <div class="riso-meta-row">
             <span class="micro-label">2D Risograph Contour Print</span>
-            <span class="micro-label" style="font-size:0.57rem;">drag to scrub x₀</span>
+            <span class="cdf-badge" id="cdfReadout">F(x₀, y₀) = —</span>
           </div>
-          <div class="riso-wrap" id="risoBox">
+          <div class="riso-wrap" id="risoBox" title="Drag to scrub (x₀, y₀)">
             <canvas id="risoCanvas"></canvas>
           </div>
 
           <div class="svg-plots-2">
             <div class="svg-plot-card">
-              <div class="svg-plot-label"><span>f_X(x)</span><span id="margXTag"></span></div>
+              <div class="svg-plot-label"><span id="margXTitle">f<sub>X</sub>(x)</span><span id="margXTag"></span></div>
               <svg id="margXSvg" viewBox="0 0 180 68" preserveAspectRatio="none"></svg>
             </div>
             <div class="svg-plot-card">
-              <div class="svg-plot-label"><span>f_Y(y)</span><span id="margYTag"></span></div>
+              <div class="svg-plot-label"><span id="margYTitle">f<sub>Y</sub>(y)</span><span id="margYTag"></span></div>
               <svg id="margYSvg" viewBox="0 0 180 68" preserveAspectRatio="none"></svg>
             </div>
           </div>
 
-          <div class="svg-cond-card">
-            <div class="svg-plot-label"><span id="condTitle">f_{Y|X}(y | x₀)</span><span id="condRangeTag"></span></div>
-            <svg id="condSvg" viewBox="0 0 360 74" preserveAspectRatio="none"></svg>
+          <div class="svg-plots-2" style="margin-top:8px;">
+            <div class="svg-plot-card">
+              <div class="svg-plot-label"><span id="condTitle">f<sub>Y|X</sub>(y | x<sub>0</sub>)</span><span id="condRangeTag"></span></div>
+              <svg id="condSvg" viewBox="0 0 180 68" preserveAspectRatio="none"></svg>
+            </div>
+            <div class="svg-plot-card">
+              <div class="svg-plot-label"><span id="condXTitle">f<sub>X|Y</sub>(x | y<sub>0</sub>)</span><span id="condXRangeTag"></span></div>
+              <svg id="condXSvg" viewBox="0 0 180 68" preserveAspectRatio="none"></svg>
+            </div>
           </div>
         </div>
       </aside>
@@ -753,7 +831,7 @@
         <button class="mono-tab active" data-tab="formula" type="button">Formula</button>
         <button class="mono-tab" data-tab="anatomy" type="button">Anatomy</button>
         <button class="mono-tab" data-tab="wild" type="button">In the Wild</button>
-        <button class="mono-tab" data-tab="lineage" type="button">Lineage</button>
+        <button class="mono-tab" data-tab="lineage" type="button">Lineage &amp; References</button>
       </div>
       <div id="monoContent"></div>
     </div>
@@ -877,6 +955,57 @@
       }
 
       // Numerical Simpson quadrature for ∫₀^∞ e^(-x)/(1 + θx) dx (Gumbel Type I exact ρ)
+      // High-precision 2D midpoint quadrature for Hoeffding Cov(U,V) = ∬ [C(u,v) - uv] du dv
+      function copulaCov(cdfFn) {
+        const N = 40, h = 1 / N;
+        let s = 0;
+        for (let i = 0; i < N; i++) {
+          const u = (i + 0.5) * h;
+          for (let j = 0; j < N; j++) {
+            const v = (j + 0.5) * h;
+            s += cdfFn(u, v) - u * v;
+          }
+        }
+        return s * h * h;
+      }
+
+      // 2D numerical CDF from a computed continuous grid via cell-area integration up to (x0, y0)
+      function gridCdf(grid, x0, y0) {
+        const { xs, ys, z, nx, ny, dx, dy } = grid;
+        let s = 0;
+        for (let r = 0; r < ny - 1; r++) {
+          if (ys[r] >= y0) break;
+          const yHi = Math.min(ys[r + 1], y0);
+          const wy = (yHi - ys[r]) / dy;
+          for (let c = 0; c < nx - 1; c++) {
+            if (xs[c] >= x0) break;
+            const xHi = Math.min(xs[c + 1], x0);
+            const wx = (xHi - xs[c]) / dx;
+            const avg = 0.25 * (z[r][c] + z[r][c + 1] + z[r + 1][c] + z[r + 1][c + 1]);
+            s += avg * dx * dy * wx * wy;
+          }
+        }
+        return clamp(s, 0, 1);
+      }
+
+      // Exact discrete joint CDF sum_{i<=x0, j<=y0} P(X=i, Y=j)
+      function discreteCdf(plate, p, x0, y0, dom) {
+        const ix = Math.floor(x0), iy = Math.floor(y0);
+        let s = 0;
+        for (let x = dom.xMin; x <= Math.min(ix, dom.xMax); x++) {
+          for (let y = dom.yMin; y <= Math.min(iy, dom.yMax); y++) {
+            s += plate.pmf(x, y, p);
+          }
+        }
+        return clamp(s, 0, 1);
+      }
+
+      function fmtNum(v, d = 4) {
+        if (v === null || v === undefined || !Number.isFinite(v)) return 'undefined';
+        const s = v.toFixed(d);
+        return s === '-0.0000' ? '0.0000' : s;
+      }
+
       function gumbelExpCorr(theta) {
         if (theta <= 1e-6) return 0;
         const N = 200, b = 22, h = b / N;
@@ -958,7 +1087,39 @@
         return segs;
       }
 
-      return { clamp, logGamma, logFact, logComb, sampleExp, sampleGamma, samplePoisson, gumbelExpCorr, samplePositiveStable, sampleRamp, linspace, marchingSquares };
+      function betacf(a, b, x) {
+        const MAXIT = 200, EPS = 3e-12, FPMIN = 1e-30;
+        const qab = a + b, qap = a + 1, qam = a - 1;
+        let c = 1, d = 1 - qab * x / qap;
+        if (Math.abs(d) < FPMIN) d = FPMIN;
+        d = 1 / d;
+        let h = d;
+        for (let m = 1; m <= MAXIT; m++) {
+          const m2 = 2 * m;
+          let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+          d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+          c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+          d = 1 / d; h *= d * c;
+          aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+          d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+          c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+          d = 1 / d;
+          const del = d * c;
+          h *= del;
+          if (Math.abs(del - 1) < EPS) break;
+        }
+        return h;
+      }
+
+      function regBeta(x, a, b) {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+        if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+        return 1 - bt * betacf(b, a, 1 - x) / b;
+      }
+
+      return { clamp, logGamma, logFact, logComb, regBeta, sampleExp, sampleGamma, samplePoisson, gumbelExpCorr, copulaCov, gridCdf, discreteCdf, fmtNum, samplePositiveStable, sampleRamp, linspace, marchingSquares };
     })();
 
     /*************************************************************************
@@ -1689,13 +1850,575 @@
       }
     ];
 
+
+    /*************************************************************************
+     * 3B. COMPLETE BIVARIATE STATISTICAL AUGMENTATION (ALL 10 PLATES)
+     *     Adds: Joint CDF, MGF & CF (with existence domains), both Marginals,
+     *     both Conditionals (Y|X & X|Y), live Exact/Numerical Moments,
+     *     Parameter Effects, Academic References, & Formula/Label Fixes.
+     *************************************************************************/
+    const PLATE_EXTRAS = {
+      burr: {
+        varX: 'x', varY: 'y', supportX: '(0, ∞)', supportY: '(0, ∞)',
+        depHtml(p) {
+          const tau = 1 / (2 * p.k + 1), lamU = Math.pow(2, -p.k);
+          return `τ = ${tau.toFixed(2)} · λ<sub>U</sub> = ${lamU.toFixed(2)}`;
+        },
+        cdf(x, y, p) {
+          if (x <= 0 || y <= 0) return 0;
+          const xc = Math.pow(x, p.c1), yc = Math.pow(y, p.c2);
+          return M.clamp(1 - Math.pow(1 + xc, -p.k) - Math.pow(1 + yc, -p.k) + Math.pow(1 + xc + yc, -p.k), 0, 1);
+        },
+        moments(p) {
+          const { c1, c2, k } = p;
+          const rawM = (m, c) => (m < k * c) ? Math.exp(M.logGamma(1 + m / c) + M.logGamma(k - m / c) - M.logGamma(k)) : NaN;
+          const ex = rawM(1, c1), ey = rawM(1, c2);
+          const ex2 = rawM(2, c1), ey2 = rawM(2, c2);
+          const vx = Number.isFinite(ex2) ? ex2 - ex * ex : NaN;
+          const vy = Number.isFinite(ey2) ? ey2 - ey * ey : NaN;
+          const exy = (1 / c1 + 1 / c2 < k)
+            ? Math.exp(M.logGamma(1 + 1 / c1) + M.logGamma(1 + 1 / c2) + M.logGamma(k - 1 / c1 - 1 / c2) - M.logGamma(k))
+            : NaN;
+          const cov = (Number.isFinite(exy) && Number.isFinite(ex) && Number.isFinite(ey)) ? exy - ex * ey : NaN;
+          const rho = (Number.isFinite(cov) && Number.isFinite(vx) && Number.isFinite(vy) && vx > 0 && vy > 0) ? cov / Math.sqrt(vx * vy) : NaN;
+          return [
+            { label: 'E[X]', sym: '$k\\,B\\!\\left(1+\\frac{1}{c_1},\\,k-\\frac{1}{c_1}\\right)$ ($kc_1>1$)', val: Number.isFinite(ex) ? M.fmtNum(ex) : 'undefined (kc₁ ≤ 1)' },
+            { label: 'E[Y]', sym: '$k\\,B\\!\\left(1+\\frac{1}{c_2},\\,k-\\frac{1}{c_2}\\right)$ ($kc_2>1$)', val: Number.isFinite(ey) ? M.fmtNum(ey) : 'undefined (kc₂ ≤ 1)' },
+            { label: 'Var(X)', sym: '$E[X^2] - (E[X])^2$ ($kc_1>2$)', val: Number.isFinite(vx) ? M.fmtNum(vx) : 'undefined (kc₁ ≤ 2)' },
+            { label: 'Var(Y)', sym: '$E[Y^2] - (E[Y])^2$ ($kc_2>2$)', val: Number.isFinite(vy) ? M.fmtNum(vy) : 'undefined (kc₂ ≤ 2)' },
+            { label: 'Cov(X, Y)', sym: '$\\Gamma(1+\\frac{1}{c_1})\\Gamma(1+\\frac{1}{c_2})\\frac{\\Gamma(k-\\frac{1}{c_1}-\\frac{1}{c_2})}{\\Gamma(k)} - E[X]E[Y]$', val: Number.isFinite(cov) ? M.fmtNum(cov) : 'undefined' },
+            { label: 'Correlation ρ', sym: '$\\mathrm{Cov}(X,Y)/\\sqrt{\\mathrm{Var}(X)\\mathrm{Var}(Y)}$', val: Number.isFinite(rho) ? M.fmtNum(rho) : 'undefined (kcⱼ ≤ 2)' }
+          ];
+        },
+        formula: {
+          joint: `$$f(x,y) = k(k+1)c_1 c_2\\,x^{c_1-1}y^{c_2-1}\\left(1 + x^{c_1} + y^{c_2}\\right)^{-(k+2)}, \\quad x,y > 0$$`,
+          cdf: `$$F(x,y) = 1 - (1+x^{c_1})^{-k} - (1+y^{c_2})^{-k} + (1+x^{c_1}+y^{c_2})^{-k}, \\quad x,y \\ge 0$$`,
+          marginal: `$$f_X(x) = k c_1 x^{c_1-1}(1+x^{c_1})^{-(k+1)}, \\qquad f_Y(y) = k c_2 y^{c_2-1}(1+y^{c_2})^{-(k+1)}$$`,
+          conditional: `$$\\begin{gathered} f_{Y|X}(y\\mid x) = \\frac{(k+1)c_2 y^{c_2-1}}{1+x^{c_1}}\\left(1+\\frac{y^{c_2}}{1+x^{c_1}}\\right)^{-(k+2)} \\\\ f_{X|Y}(x\\mid y) = \\frac{(k+1)c_1 x^{c_1-1}}{1+y^{c_2}}\\left(1+\\frac{x^{c_1}}{1+y^{c_2}}\\right)^{-(k+2)} \\end{gathered}$$`,
+          mgf: `$$M(t_1,t_2) = E\\!\\left[e^{t_1 X + t_2 Y}\\right] \\text{ does not exist for } t_1 > 0 \\text{ or } t_2 > 0$$`,
+          mgfNote: 'Because the upper tail decays polynomially as $(1+x^{c_1}+y^{c_2})^{-(k+2)}$, the integral diverges for any positive $t_1$ or $t_2$ (no MGF in any open neighborhood of $(0,0)$; the Laplace transform exists for $t_1,t_2 \\le 0$).',
+          cf: `$$\\varphi(t_1,t_2) = k(k+1)c_1 c_2\\iint_{(0,\\infty)^2} e^{i(t_1 x + t_2 y)} x^{c_1-1}y^{c_2-1}(1+x^{c_1}+y^{c_2})^{-(k+2)}\\,dx\\,dy$$`,
+          cfNote: 'Exists and is uniformly continuous for all $(t_1,t_2)\\in\\mathbb{R}^2$; no elementary closed form.',
+          identity: `$$\\tau = \\frac{1}{2k+1}, \\qquad \\lambda_U = 2^{-k}, \\qquad \\lambda_L = 0$$`
+        },
+        anatomy: {
+          support: 'Positive quadrant $(0,\\infty)^2$.',
+          marginals: 'Univariate Burr Type XII laws sharing the common tail index $k$: $X\\sim\\mathrm{Burr}(c_1,k)$ and $Y\\sim\\mathrm{Burr}(c_2,k)$.',
+          moments: 'Raw moments $E[X^m]$ exist iff $m < k c_1$ and $E[Y^m]$ iff $m < k c_2$; Pearson $\\rho$ is finite iff $\\min(k c_1, k c_2) > 2$.',
+          dependence: 'Survival copula is Clayton($\\theta = 1/k$); strong upper-tail coupling $\\lambda_U = 2^{-k}$ with zero lower-tail dependence.',
+          limits: 'Reduces directly to Mardia’s Type II Bivariate Pareto when $c_1 = c_2 = 1$.',
+          signature: 'Sapphire-to-terracotta mound rising cleanly from both zero axes whenever $c_1, c_2 > 1$.'
+        },
+        paramEffects: [
+          { param: 'c₁, c₂ (axis shapes)', text: 'Control modal sharpness and behavior near zero: $c_j > 1$ yields a zero density along the axis and an interior peak; larger $c_j$ tightens dispersion and raises the highest finite moment order $k c_j$.' },
+          { param: 'k (shared tail index)', text: 'Controls both upper-tail heaviness and joint dependence simultaneously: decreasing $k$ thickens the polynomial tail, inflates variances, and strengthens Kendall’s $\\tau = 1/(2k+1)$ and upper-tail $\\lambda_U = 2^{-k}$.' }
+        ],
+        references: [
+          'Burr, I. W. (1942). <em>Cumulative frequency functions</em>. Annals of Mathematical Statistics, 13(2), 215–232.',
+          'Takahasi, K. (1965). <em>Note on the multivariate Burr’s distribution</em>. Annals of the Institute of Statistical Mathematics, 17(1), 257–260.',
+          'Kotz, S., Balakrishnan, N., &amp; Johnson, N. L. (2000). <em>Continuous Multivariate Distributions, Vol. 1: Models and Applications</em> (2nd ed.). Wiley.'
+        ]
+      },
+
+      dirichlet: {
+        varX: 'x', varY: 'y', supportX: '(0, 1)', supportY: '(0, 1)',
+        condBoundsY: y0 => [0, Math.max(0.01, 1 - y0)],
+        depHtml(p) {
+          const a0 = p.a1 + p.a2 + p.a3;
+          const r = -Math.sqrt((p.a1 * p.a2) / ((a0 - p.a1) * (a0 - p.a2)));
+          return `ρ = ${r.toFixed(3)}`;
+        },
+        cdf(x, y, p, grid) {
+          if (x <= 0 || y <= 0) return 0;
+          if (x >= 1 && y >= 1) return 1;
+          if (x + y >= 1) {
+            const fx = M.regBeta(x, p.a1, p.a2 + p.a3);
+            const fy = M.regBeta(y, p.a2, p.a1 + p.a3);
+            return M.clamp(fx + fy - 1, 0, 1);
+          }
+          return M.gridCdf(grid, x, y);
+        },
+        moments(p) {
+          const a0 = p.a1 + p.a2 + p.a3;
+          const ex = p.a1 / a0, ey = p.a2 / a0;
+          const vx = (p.a1 * (a0 - p.a1)) / (a0 * a0 * (a0 + 1));
+          const vy = (p.a2 * (a0 - p.a2)) / (a0 * a0 * (a0 + 1));
+          const cov = -(p.a1 * p.a2) / (a0 * a0 * (a0 + 1));
+          const rho = -Math.sqrt((p.a1 * p.a2) / ((a0 - p.a1) * (a0 - p.a2)));
+          return [
+            { label: 'E[X]', sym: '$\\alpha_1 / \\alpha_0$', val: M.fmtNum(ex) },
+            { label: 'E[Y]', sym: '$\\alpha_2 / \\alpha_0$', val: M.fmtNum(ey) },
+            { label: 'Var(X)', sym: '$\\frac{\\alpha_1(\\alpha_0-\\alpha_1)}{\\alpha_0^2(\\alpha_0+1)}$', val: M.fmtNum(vx) },
+            { label: 'Var(Y)', sym: '$\\frac{\\alpha_2(\\alpha_0-\\alpha_2)}{\\alpha_0^2(\\alpha_0+1)}$', val: M.fmtNum(vy) },
+            { label: 'Cov(X, Y)', sym: '$-\\frac{\\alpha_1\\alpha_2}{\\alpha_0^2(\\alpha_0+1)}$', val: M.fmtNum(cov) },
+            { label: 'Correlation ρ', sym: '$-\\sqrt{\\frac{\\alpha_1\\alpha_2}{(\\alpha_0-\\alpha_1)(\\alpha_0-\\alpha_2)}}$', val: M.fmtNum(rho) }
+          ];
+        },
+        formula: {
+          joint: `$$\\begin{gathered} f(x,y) = \\frac{\\Gamma(\\alpha_0)}{\\Gamma(\\alpha_1)\\Gamma(\\alpha_2)\\Gamma(\\alpha_3)}\\,x^{\\alpha_1-1}y^{\\alpha_2-1}(1-x-y)^{\\alpha_3-1} \\\\ x,y>0,\\; x+y\\lt 1,\\; \\alpha_0=\\alpha_1+\\alpha_2+\\alpha_3 \\end{gathered}$$`,
+          cdf: `$$\\begin{gathered} F(x,y) = \\iint_{\\substack{0\\lt u\\le x,\\,0\\lt v\\le y\\\\ u+v\\lt 1}} f(u,v)\\,du\\,dv \\\\ = I_x(\\alpha_1,\\alpha_2+\\alpha_3)+I_y(\\alpha_2,\\alpha_1+\\alpha_3)-1 \\quad (x+y\\ge 1) \\end{gathered}$$`,
+          marginal: `$$\\begin{gathered} f_X(x) = \\frac{x^{\\alpha_1-1}(1-x)^{\\alpha_2+\\alpha_3-1}}{B(\\alpha_1,\\alpha_2+\\alpha_3)} \\\\ f_Y(y) = \\frac{y^{\\alpha_2-1}(1-y)^{\\alpha_1+\\alpha_3-1}}{B(\\alpha_2,\\alpha_1+\\alpha_3)}, \\quad x,y\\in(0,1) \\end{gathered}$$`,
+          conditional: `$$\\begin{gathered} f_{Y|X}(y\\mid x) = \\frac{y^{\\alpha_2-1}(1-x-y)^{\\alpha_3-1}}{B(\\alpha_2,\\alpha_3)(1-x)^{\\alpha_2+\\alpha_3-1}} \\;\\Big(\\tfrac{Y}{1-x}\\Big|x\\sim\\mathrm{Beta}(\\alpha_2,\\alpha_3)\\Big) \\\\ f_{X|Y}(x\\mid y) = \\frac{x^{\\alpha_1-1}(1-x-y)^{\\alpha_3-1}}{B(\\alpha_1,\\alpha_3)(1-y)^{\\alpha_1+\\alpha_3-1}} \\end{gathered}$$`,
+          mgf: `$$M(t_1,t_2) = \\Phi_2(\\alpha_1,\\alpha_2;\\alpha_0;t_1,t_2) = \\sum_{m=0}^{\\infty}\\sum_{n=0}^{\\infty}\\frac{(\\alpha_1)_m(\\alpha_2)_n}{(\\alpha_0)_{m+n}}\\frac{t_1^m t_2^n}{m!\\,n!}$$`,
+          mgfNote: 'Exists for all $(t_1,t_2)\\in\\mathbb{R}^2$ (compact simplex support $\\Delta_2$); expressed via Humbert’s confluent hypergeometric series $\\Phi_2$.',
+          cf: `$$\\varphi(t_1,t_2) = \\Phi_2(\\alpha_1,\\alpha_2;\\alpha_0;it_1,it_2) = \\sum_{m=0}^{\\infty}\\sum_{n=0}^{\\infty}\\frac{(\\alpha_1)_m(\\alpha_2)_n}{(\\alpha_0)_{m+n}}\\frac{(it_1)^m (it_2)^n}{m!\\,n!}$$`,
+          cfNote: 'Entire function on $\\mathbb{R}^2$, obtained by evaluating the Humbert series at $(it_1, it_2)$.',
+          identity: `$$\\mathrm{Cov}(X,Y) = -\\frac{\\alpha_1\\alpha_2}{\\alpha_0^2(\\alpha_0+1)}, \\qquad \\rho(X,Y) = -\\sqrt{\\frac{\\alpha_1\\alpha_2}{(\\alpha_0-\\alpha_1)(\\alpha_0-\\alpha_2)}}$$`
+        },
+        anatomy: {
+          support: 'The open 2-simplex $\\Delta_2 = \\{(x,y): x>0,\\, y>0,\\, x+y<1\\}$.',
+          marginals: 'Exact Beta marginals: $X\\sim\\mathrm{Beta}(\\alpha_1,\\alpha_2+\\alpha_3)$ and $Y\\sim\\mathrm{Beta}(\\alpha_2,\\alpha_1+\\alpha_3)$.',
+          moments: '$E[X]=\\alpha_1/\\alpha_0$, $E[Y]=\\alpha_2/\\alpha_0$, $\\mathrm{Cov}(X,Y)=-\\frac{\\alpha_1\\alpha_2}{\\alpha_0^2(\\alpha_0+1)}$.',
+          dependence: 'Strictly negative correlation induced by the compositional constraint $X + Y + Z = 1$; conditionally scaled Beta slices.',
+          limits: 'Uniform over $\\Delta_2$ when $\\alpha_1=\\alpha_2=\\alpha_3=1$; concentrates tightly around $(\\alpha_1,\\alpha_2)/\\alpha_0$ as $\\alpha_0\\to\\infty$.',
+          signature: 'Three-walled emerald-to-clay wedge sliced cleanly along the diagonal boundary $x+y=1$.'
+        },
+        paramEffects: [
+          { param: 'α₁, α₂, α₃ (weights)', text: 'Determine the location of the mean $(\\alpha_1/\\alpha_0, \\alpha_2/\\alpha_0)$ and mode inside the simplex triangle; raising $\\alpha_3$ pulls mass toward the origin $(0,0)$.' },
+          { param: 'α₀ = α₁+α₂+α₃ (precision)', text: 'Acts as inverse dispersion: scaling all $\\alpha_i$ up leaves the mean and correlation $\\rho$ unchanged while shrinking variances proportionally to $1/(\\alpha_0+1)$.' }
+        ],
+        references: [
+          'Dirichlet, P. G. L. (1839). <em>Sur une nouvelle méthode pour la détermination des intégrales multiples</em>. Journal für die reine und angewandte Mathematik, 19, 324–369.',
+          'Ng, K. W., Tian, G.-L., &amp; Tang, M.-L. (2011). <em>Dirichlet and Related Distributions: Theory, Methods and Applications</em>. Wiley.',
+          'Blei, D. M., Ng, A. Y., &amp; Jordan, M. I. (2003). <em>Latent Dirichlet allocation</em>. Journal of Machine Learning Research, 3, 993–1022.'
+        ]
+      },
+
+      bvm: {
+        varX: 'θ₁', varY: 'θ₂', supportX: '[-π, π]', supportY: '[-π, π]',
+        condBoundsY: () => [-Math.PI, Math.PI],
+        depHtml(p) {
+          const { rho } = this._stats(p);
+          const mode = (p.lam * p.lam > p.k1 * p.k2) ? 'bimodal' : 'unimodal';
+          return `ρ<sub>c</sub> = ${rho.toFixed(3)} · ${mode}`;
+        },
+        cdf(x, y, p, grid) {
+          return M.gridCdf(grid, x, y);
+        },
+        moments(p, grid) {
+          const st = this._stats(p);
+          const { xs, ys, z, nx, ny, dx, dy } = grid;
+          let mass = 0, ex2 = 0, ey2 = 0, exy = 0, ecos1 = 0, ecos2 = 0;
+          for (let r = 0; r < ny - 1; r++) {
+            const y = 0.5 * (ys[r] + ys[r + 1]);
+            for (let c = 0; c < nx - 1; c++) {
+              const x = 0.5 * (xs[c] + xs[c + 1]);
+              const w = 0.25 * (z[r][c] + z[r][c + 1] + z[r + 1][c] + z[r + 1][c + 1]) * dx * dy;
+              mass += w; ex2 += w * x * x; ey2 += w * y * y; exy += w * x * y;
+              ecos1 += w * Math.cos(x); ecos2 += w * Math.cos(y);
+            }
+          }
+          const inv = mass > 1e-8 ? 1 / mass : 1;
+          const vx = ex2 * inv, vy = ey2 * inv, cov = exy * inv;
+          const linRho = cov / Math.sqrt(Math.max(1e-12, vx * vy));
+          const cv1 = 1 - ecos1 * inv, cv2 = 1 - ecos2 * inv;
+          return [
+            { label: 'Mean Direction', sym: '$(\\mu_1,\\mu_2) = (0,0)$, $E[\\Theta_1]=E[\\Theta_2]=0$', val: '(0.0000, 0.0000)' },
+            { label: 'Var(Θ₁) / Circ. Var', sym: '$E[\\Theta_1^2]$ on $[-\\pi,\\pi]$ · $1-E[\\cos\\Theta_1]$', val: `${M.fmtNum(vx, 3)} / ${M.fmtNum(cv1, 3)}` },
+            { label: 'Var(Θ₂) / Circ. Var', sym: '$E[\\Theta_2^2]$ on $[-\\pi,\\pi]$ · $1-E[\\cos\\Theta_2]$', val: `${M.fmtNum(vy, 3)} / ${M.fmtNum(cv2, 3)}` },
+            { label: 'Cov(Θ₁, Θ₂)', sym: '$E[\\Theta_1\\Theta_2]$ (linear on $[-\\pi,\\pi]^2$)', val: M.fmtNum(cov) },
+            { label: 'Linear ρ', sym: '$\\mathrm{Cov}(\\Theta_1,\\Theta_2)/\\sqrt{\\mathrm{Var}(\\Theta_1)\\mathrm{Var}(\\Theta_2)}$', val: M.fmtNum(linRho) },
+            { label: 'Circular ρ_c', sym: '$\\frac{E[\\sin\\Theta_1\\sin\\Theta_2]}{\\sqrt{E[\\sin^2\\Theta_1]E[\\sin^2\\Theta_2]}}$', val: M.fmtNum(st.rho) }
+          ];
+        },
+        formula: {
+          joint: `$$f(\\theta_1,\\theta_2) = C^{-1}\\exp\\!\\big(\\kappa_1\\cos\\theta_1 + \\kappa_2\\cos\\theta_2 + \\lambda\\sin\\theta_1\\sin\\theta_2\\big), \\quad (\\theta_1,\\theta_2)\\in[-\\pi,\\pi]^2$$`,
+          cdf: `$$F(\\theta_1,\\theta_2) = \\int_{-\\pi}^{\\theta_1}\\!\\int_{-\\pi}^{\\theta_2} f(u,v)\\,du\\,dv \\quad (\\text{torus cut at } -\\pi;\\; \\text{evaluated numerically})$$`,
+          marginal: `$$\\begin{gathered} f_{\\Theta_1}(\\theta_1) = \\frac{2\\pi}{C}e^{\\kappa_1\\cos\\theta_1}I_0\\!\\left(\\sqrt{\\kappa_2^2+\\lambda^2\\sin^2\\theta_1}\\right) \\\\ f_{\\Theta_2}(\\theta_2) = \\frac{2\\pi}{C}e^{\\kappa_2\\cos\\theta_2}I_0\\!\\left(\\sqrt{\\kappa_1^2+\\lambda^2\\sin^2\\theta_2}\\right) \\end{gathered}$$`,
+          conditional: `$$\\begin{gathered} \\Theta_2\\mid\\theta_1 \\sim \\mathrm{vM}\\!\\left(\\operatorname{atan2}(\\lambda\\sin\\theta_1,\\kappa_2),\\,\\sqrt{\\kappa_2^2+\\lambda^2\\sin^2\\theta_1}\\right) \\\\ \\Theta_1\\mid\\theta_2 \\sim \\mathrm{vM}\\!\\left(\\operatorname{atan2}(\\lambda\\sin\\theta_2,\\kappa_1),\\,\\sqrt{\\kappa_1^2+\\lambda^2\\sin^2\\theta_2}\\right) \\end{gathered}$$`,
+          mgf: `$$M(t_1,t_2) = \\iint_{[-\\pi,\\pi]^2} e^{t_1\\theta_1 + t_2\\theta_2} f(\\theta_1,\\theta_2)\\,d\\theta_1\\,d\\theta_2$$`,
+          mgfNote: 'Exists for all $(t_1,t_2)\\in\\mathbb{R}^2$ because $[-\\pi,\\pi]^2$ is compact; circular analysis uses trigonometric moments instead of linear MGFs.',
+          cf: `$$\\varphi_{p,q} = E\\!\\left[e^{i(p\\Theta_1 + q\\Theta_2)}\\right] = \\iint_{[-\\pi,\\pi]^2} e^{i(p\\theta_1+q\\theta_2)}f(\\theta_1,\\theta_2)\\,d\\theta_1\\,d\\theta_2, \\quad (p,q)\\in\\mathbb{Z}^2$$`,
+          cfNote: 'On the torus $\\mathbb{T}^2$, the Fourier/trigonometric characteristic function is indexed by integer frequencies $(p,q)\\in\\mathbb{Z}^2$; at $\\lambda=0$ it factors into $\\frac{I_p(\\kappa_1)I_q(\\kappa_2)}{I_0(\\kappa_1)I_0(\\kappa_2)}$.',
+          identity: `$$C = 4\\pi^2\\sum_{m=0}^{\\infty}\\binom{2m}{m}\\!\\left(\\frac{\\lambda^2}{4\\kappa_1\\kappa_2}\\right)^{\\!m} I_m(\\kappa_1)I_m(\\kappa_2), \\qquad \\text{bimodal} \\iff \\lambda^2 > \\kappa_1\\kappa_2$$`
+        },
+        anatomy: {
+          support: 'The flat torus $[-\\pi, \\pi]^2$ with periodic wraparound boundaries.',
+          marginals: 'Symmetric circular densities weighted by $I_0\\!\\left(\\sqrt{\\kappa_j^2+\\lambda^2\\sin^2\\theta}\\right)$ — can themselves become bimodal for large $|\\lambda|$.',
+          moments: 'Zero mean directions $(0,0)$; Jammalamadaka–Sarma circular correlation $\\rho_c \\in (-1,1)$ alongside circular variances $1-E[\\cos\\Theta_j]$.',
+          dependence: 'Strictly unimodal at $(0,0)$ when $\\lambda^2 \\le \\kappa_1\\kappa_2$; bifurcates into twin diagonal modes when $\\lambda^2 > \\kappa_1\\kappa_2$.',
+          limits: 'Factors into two independent univariate von Mises laws when $\\lambda = 0$; approximates a bivariate normal for large $\\kappa_1, \\kappa_2$.',
+          signature: 'Twin amethyst-to-marigold diagonal summits separated by a crisp saddle at the origin.'
+        },
+        paramEffects: [
+          { param: 'κ₁, κ₂ (concentrations)', text: 'Pull angular mass tightly around $\\theta_1=0$ and $\\theta_2=0$; increasing $\\kappa_1\\kappa_2$ above $\\lambda^2$ collapses the twin peaks back into a single central mode.' },
+          { param: 'λ (sine coupling)', text: 'Controls both strength and orientation of dependence: $\\lambda=0$ gives independence, $\\lambda>0$ aligns angles along $\\theta_1=\\theta_2$, $\\lambda<0$ aligns along $\\theta_1=-\\theta_2$, and $|\\lambda|>\\sqrt{\\kappa_1\\kappa_2}$ triggers bimodality.' }
+        ],
+        references: [
+          'von Mises, R. (1918). <em>Über die “Ganzzahligkeit” der Atomgewichte und verwandte Fragen</em>. Physikalische Zeitschrift, 19, 490–500.',
+          'Singh, H., Hnizdo, V., &amp; Demchuk, E. (2002). <em>Probabilistic model for two dependent circular variables</em>. Biometrika, 89(3), 719–723.',
+          'Mardia, K. V., Hughes, G., Taylor, C. C., &amp; Singh, H. (2008). <em>A multivariate von Mises distribution with applications to bioinformatics</em>. Canadian Journal of Statistics, 36(1), 99–109.'
+        ]
+      },
+
+      fgm: {
+        varX: 'u', varY: 'v', supportX: '[0, 1]', supportY: '[0, 1]',
+        depHtml: p => `ρ = ${(p.alpha / 3).toFixed(3)} · τ = ${(2 * p.alpha / 9).toFixed(3)}`,
+        cdf(u, v, p) {
+          const uc = M.clamp(u, 0, 1), vc = M.clamp(v, 0, 1);
+          return M.clamp(uc * vc * (1 + p.alpha * (1 - uc) * (1 - vc)), 0, 1);
+        },
+        moments(p) {
+          return [
+            { label: 'E[U]', sym: '$1/2$', val: '0.5000' },
+            { label: 'E[V]', sym: '$1/2$', val: '0.5000' },
+            { label: 'Var(U)', sym: '$1/12$', val: (1 / 12).toFixed(4) },
+            { label: 'Var(V)', sym: '$1/12$', val: (1 / 12).toFixed(4) },
+            { label: 'Cov(U, V)', sym: '$\\alpha / 36$', val: M.fmtNum(p.alpha / 36) },
+            { label: 'Correlation ρ = ρ_S', sym: '$\\alpha / 3$ (and $\\tau = 2\\alpha/9$)', val: M.fmtNum(p.alpha / 3) }
+          ];
+        },
+        formula: {
+          joint: `$$c_\\alpha(u,v) = 1 + \\alpha(1-2u)(1-2v), \\quad (u,v)\\in[0,1]^2,\\; \\alpha \\in [-1,1]$$`,
+          cdf: `$$C_\\alpha(u,v) = uv\\big[1 + \\alpha(1-u)(1-v)\\big], \\quad (u,v)\\in[0,1]^2$$`,
+          marginal: `$$f_U(u) = 1, \\qquad f_V(v) = 1 \\quad \\text{on } [0,1] \\;\\;\\big(U,V\\sim\\mathrm{Uniform}(0,1)\\big)$$`,
+          conditional: `$$f_{V|U}(v\\mid u) = 1 + \\alpha(1-2u)(1-2v), \\qquad f_{U|V}(u\\mid v) = 1 + \\alpha(1-2u)(1-2v)$$`,
+          mgf: `$$M(t_1,t_2) = A(t_1)A(t_2) + \\alpha B(t_1)B(t_2), \\quad A(t)=\\frac{e^t-1}{t},\\; B(t)=\\frac{2(e^t-1)-t(e^t+1)}{t^2}$$`,
+          mgfNote: 'Exact closed form valid for all $(t_1,t_2)\\in\\mathbb{R}^2$, with removable singularities $A(0)=1$ and $B(0)=0$.',
+          cf: `$$\\varphi(t_1,t_2) = A(it_1)A(it_2) + \\alpha B(it_1)B(it_2) = M(it_1,it_2), \\quad (t_1,t_2)\\in\\mathbb{R}^2$$`,
+          cfNote: 'Entire function on $\\mathbb{R}^2$; directly separates into the independent Uniform CF plus an $\\alpha$-weighted bilinear perturbation.',
+          identity: `$$\\mathrm{Cov}(U,V) = \\frac{\\alpha}{36}, \\qquad \\rho = \\rho_S = \\frac{\\alpha}{3}, \\qquad \\tau = \\frac{2\\alpha}{9}, \\qquad \\lambda_L = \\lambda_U = 0$$`
+        },
+        anatomy: {
+          support: 'The closed unit square $[0,1]^2$ (notation $(U,V)=(X,Y)$).',
+          marginals: 'Uniform$(0,1)$ on both axes for every $\\alpha \\in [-1,1]$.',
+          moments: '$E[U]=E[V]=1/2$, $\\mathrm{Var}(U)=\\mathrm{Var}(V)=1/12$, $\\mathrm{Cov}(U,V)=\\alpha/36$.',
+          dependence: 'Strictly bounded linear/rank dependence ($|\\rho| \\le 1/3$, $|\\tau| \\le 2/9$) with zero lower or upper tail dependence.',
+          limits: 'At $\\alpha = 0$, flattens identically to the independence copula $c(u,v)=1$.',
+          signature: 'Slate-cerulean-to-rust hyperbolic paraboloid saddle with linear conditional slices.'
+        },
+        paramEffects: [
+          { param: 'α ∈ [−1, 1] (dependence)', text: 'Tilts the saddle corners linearly without altering Uniform marginals: $\\alpha=0$ is flat independence; $\\alpha>0$ lifts $(0,0)$ and $(1,1)$ (positive $\\rho$ up to $1/3$); $\\alpha<0$ lifts $(0,1)$ and $(1,0)$ (negative $\\rho$ down to $-1/3$).' }
+        ],
+        references: [
+          'Morgenstern, D. (1956). <em>Einfache Beispiele zweidimensionaler Verteilungen</em>. Mitteilungsblatt für Mathematische Statistik, 8, 234–235.',
+          'Gumbel, E. J. (1958). <em>Distributions à plusieurs variables dont les marges sont données</em>. Comptes Rendus de l’Académie des Sciences, 246, 2717–2720.',
+          'Farlie, D. J. G. (1960). <em>The performance of some correlation coefficients for a general bivariate distribution</em>. Biometrika, 47(3–4), 307–323.',
+          'Nelsen, R. B. (2006). <em>An Introduction to Copulas</em> (2nd ed.). Springer.'
+        ]
+      },
+
+      clayton: {
+        varX: 'u', varY: 'v', supportX: '(0, 1)', supportY: '(0, 1)',
+        depHtml(p) {
+          const tau = p.theta / (p.theta + 2), lamL = Math.pow(2, -1 / p.theta);
+          return `τ = ${tau.toFixed(2)} · λ<sub>L</sub> = ${lamL.toFixed(2)}`;
+        },
+        cdf(u, v, p) {
+          const uc = M.clamp(u, 1e-6, 1), vc = M.clamp(v, 1e-6, 1);
+          const th = p.theta;
+          return M.clamp(Math.pow(Math.pow(uc, -th) + Math.pow(vc, -th) - 1, -1 / th), 0, 1);
+        },
+        moments(p) {
+          const cov = M.copulaCov((u, v) => this.cdf(u, v, p));
+          const rho = 12 * cov;
+          const tau = p.theta / (p.theta + 2);
+          return [
+            { label: 'E[U]', sym: '$1/2$', val: '0.5000' },
+            { label: 'E[V]', sym: '$1/2$', val: '0.5000' },
+            { label: 'Var(U)', sym: '$1/12$', val: (1 / 12).toFixed(4) },
+            { label: 'Var(V)', sym: '$1/12$', val: (1 / 12).toFixed(4) },
+            { label: 'Cov(U, V)', sym: '$\\iint_{[0,1]^2}[C_\\theta(u,v)-uv]\\,du\\,dv$', val: M.fmtNum(cov) },
+            { label: 'Correlation ρ = ρ_S', sym: '$12\\,\\mathrm{Cov}(U,V)$ (Kendall $\\tau=\\frac{\\theta}{\\theta+2}$)', val: `${M.fmtNum(rho)} (τ=${tau.toFixed(3)})` }
+          ];
+        },
+        formula: {
+          joint: `$$c_\\theta(u,v) = (1+\\theta)(uv)^{-(\\theta+1)}\\left(u^{-\\theta}+v^{-\\theta}-1\\right)^{-(2+1/\\theta)}, \\quad (u,v)\\in(0,1)^2,\\; \\theta>0$$`,
+          cdf: `$$C_\\theta(u,v) = \\left(u^{-\\theta} + v^{-\\theta} - 1\\right)^{-1/\\theta}, \\quad (u,v)\\in(0,1)^2$$`,
+          marginal: `$$f_U(u) = 1, \\qquad f_V(v) = 1 \\quad \\text{on } (0,1) \\;\\;\\big(U,V\\sim\\mathrm{Uniform}(0,1)\\big)$$`,
+          conditional: `$$\\begin{gathered} f_{V|U}(v\\mid u) = c_\\theta(u,v),\\; F_{V|U}(v\\mid u)=u^{-(\\theta+1)}\\!\\left(u^{-\\theta}+v^{-\\theta}-1\\right)^{-(1+1/\\theta)} \\\\ f_{U|V}(u\\mid v)=c_\\theta(u,v) \\end{gathered}$$`,
+          mgf: `$$M(t_1,t_2) = \\iint_{(0,1)^2} e^{t_1 u + t_2 v}\\,c_\\theta(u,v)\\,du\\,dv$$`,
+          mgfNote: 'Exists for all $(t_1,t_2)\\in\\mathbb{R}^2$ (bounded unit square support); no elementary closed form for general $\\theta>0$.',
+          cf: `$$\\varphi(t_1,t_2) = \\iint_{(0,1)^2} e^{i(t_1 u + t_2 v)}\\,c_\\theta(u,v)\\,du\\,dv, \\quad (t_1,t_2)\\in\\mathbb{R}^2$$`,
+          cfNote: 'Exists everywhere on $\\mathbb{R}^2$ and is recovered numerically via quadrature or its Gamma-frailty Laplace generator $\\psi(s)=(1+s)^{-1/\\theta}$.',
+          identity: `$$\\tau = \\frac{\\theta}{\\theta+2}, \\qquad \\lambda_L = 2^{-1/\\theta}, \\qquad \\lambda_U = 0, \\qquad \\rho = \\rho_S = 12\\!\\iint_{[0,1]^2}\\!C_\\theta(u,v)\\,du\\,dv - 3$$`
+        },
+        anatomy: {
+          support: 'Open unit square $(0,1)^2$ (display relief capped at $6.0$; notation $(U,V)=(X,Y)$).',
+          marginals: 'Uniform$(0,1)$ on both axes for all $\\theta > 0$.',
+          moments: '$E[U]=E[V]=1/2$, $\\mathrm{Var}(U)=\\mathrm{Var}(V)=1/12$; Pearson $\\rho$ equals Spearman’s $\\rho_S = 12\\,\\mathrm{Cov}(U,V)$.',
+          dependence: 'Archimedean copula with generator $\\varphi(t)=\\frac{1}{\\theta}(t^{-\\theta}-1)$; asymmetric lower-tail concentration $\\lambda_L = 2^{-1/\\theta}$, $\\lambda_U = 0$.',
+          limits: '$\\theta\\to 0^+$ yields the independence copula $uv$; $\\theta\\to\\infty$ converges to the comonotonicity bound $\\min(u,v)$.',
+          signature: 'Sapphire-to-crimson crash horn erupting sharply from the bottom-left corner $(0,0)$.'
+        },
+        paramEffects: [
+          { param: 'θ > 0 (tail dependence)', text: 'Drives lower-tail clustering: increasing $\\theta$ sharpens the singularity at $(0,0)$ and raises $\\lambda_L = 2^{-1/\\theta}$, $\\tau = \\theta/(\\theta+2)$, and $\\rho$ monotonically toward $1$, while keeping both marginals Uniform$(0,1)$.' }
+        ],
+        references: [
+          'Clayton, D. G. (1978). <em>A model for association in bivariate life tables and its application in epidemiological studies of familial tendency in chronic disease incidence</em>. Biometrika, 65(1), 141–151.',
+          'Genest, C., &amp; MacKay, J. (1986). <em>The joy of copulas: Bivariate distributions with uniform marginals</em>. The American Statistician, 40(4), 280–283.',
+          'Nelsen, R. B. (2006). <em>An Introduction to Copulas</em> (2nd ed.). Springer.'
+        ]
+      },
+
+      gumbel: {
+        varX: 'u', varY: 'v', supportX: '(0, 1)', supportY: '(0, 1)',
+        depHtml(p) {
+          const tau = 1 - 1 / p.theta, lamU = 2 - Math.pow(2, 1 / p.theta);
+          return `τ = ${tau.toFixed(2)} · λ<sub>U</sub> = ${lamU.toFixed(2)}`;
+        },
+        cdf(u, v, p) {
+          const uc = M.clamp(u, 1e-6, 1 - 1e-9), vc = M.clamp(v, 1e-6, 1 - 1e-9);
+          const th = p.theta;
+          const A = Math.pow(-Math.log(uc), th) + Math.pow(-Math.log(vc), th);
+          return M.clamp(Math.exp(-Math.pow(A, 1 / th)), 0, 1);
+        },
+        moments(p) {
+          const cov = M.copulaCov((u, v) => this.cdf(u, v, p));
+          const rho = 12 * cov;
+          const tau = 1 - 1 / p.theta;
+          return [
+            { label: 'E[U]', sym: '$1/2$', val: '0.5000' },
+            { label: 'E[V]', sym: '$1/2$', val: '0.5000' },
+            { label: 'Var(U)', sym: '$1/12$', val: (1 / 12).toFixed(4) },
+            { label: 'Var(V)', sym: '$1/12$', val: (1 / 12).toFixed(4) },
+            { label: 'Cov(U, V)', sym: '$\\iint_{[0,1]^2}[C_\\theta(u,v)-uv]\\,du\\,dv$', val: M.fmtNum(cov) },
+            { label: 'Correlation ρ = ρ_S', sym: '$12\\,\\mathrm{Cov}(U,V)$ (Kendall $\\tau=1-1/\\theta$)', val: `${M.fmtNum(rho)} (τ=${tau.toFixed(3)})` }
+          ];
+        },
+        formula: {
+          joint: `$$\\begin{gathered} c_\\theta(u,v) = \\frac{C_\\theta(u,v)}{uv}(-\\ln u)^{\\theta-1}(-\\ln v)^{\\theta-1}A^{\\frac{1}{\\theta}-2}\\!\\left(A^{\\frac{1}{\\theta}}+\\theta-1\\right) \\\\ A=(-\\ln u)^\\theta+(-\\ln v)^\\theta \\end{gathered}$$`,
+          cdf: `$$C_\\theta(u,v) = \\exp\\!\\left(-\\left[(-\\ln u)^\\theta + (-\\ln v)^\\theta\\right]^{1/\\theta}\\right), \\quad (u,v)\\in(0,1)^2,\\; \\theta \\ge 1$$`,
+          marginal: `$$f_U(u) = 1, \\qquad f_V(v) = 1 \\quad \\text{on } (0,1) \\;\\;\\big(U,V\\sim\\mathrm{Uniform}(0,1)\\big)$$`,
+          conditional: `$$\\begin{gathered} f_{V|U}(v\\mid u) = c_\\theta(u,v),\\; F_{V|U}(v\\mid u) = \\frac{C_\\theta(u,v)}{u}(-\\ln u)^{\\theta-1}A^{\\frac{1}{\\theta}-1} \\\\ f_{U|V}(u\\mid v) = c_\\theta(u,v) \\end{gathered}$$`,
+          mgf: `$$M(t_1,t_2) = \\iint_{(0,1)^2} e^{t_1 u + t_2 v}\\,c_\\theta(u,v)\\,du\\,dv$$`,
+          mgfNote: 'Exists for all $(t_1,t_2)\\in\\mathbb{R}^2$ (bounded support on $(0,1)^2$); no elementary closed form.',
+          cf: `$$\\varphi(t_1,t_2) = \\iint_{(0,1)^2} e^{i(t_1 u + t_2 v)}\\,c_\\theta(u,v)\\,du\\,dv, \\quad (t_1,t_2)\\in\\mathbb{R}^2$$`,
+          cfNote: 'Exists for all $(t_1,t_2)\\in\\mathbb{R}^2$; arises stochastically via a positive $(1/\\theta)$-stable frailty Laplace transform $\\psi(s)=\\exp(-s^{1/\\theta})$.',
+          identity: `$$\\tau = 1 - \\frac{1}{\\theta}, \\qquad \\lambda_U = 2 - 2^{1/\\theta}, \\qquad \\lambda_L = 0, \\qquad C_\\theta(u^t,v^t) = C_\\theta(u,v)^t$$`
+        },
+        anatomy: {
+          support: 'Open unit square $(0,1)^2$ (display relief capped at $6.0$; notation $(U,V)=(X,Y)$).',
+          marginals: 'Uniform$(0,1)$ on both axes for all $\\theta \\ge 1$.',
+          moments: '$E[U]=E[V]=1/2$, $\\mathrm{Var}(U)=\\mathrm{Var}(V)=1/12$; Pearson $\\rho$ equals Spearman’s $\\rho_S = 12\\,\\mathrm{Cov}(U,V)$.',
+          dependence: 'Unique copula that is both Archimedean and max-stable; positive upper-tail dependence $\\lambda_U = 2-2^{1/\\theta}$ with $\\lambda_L = 0$.',
+          limits: '$\\theta=1$ gives the independence copula $uv$; $\\theta\\to\\infty$ converges to comonotonicity $\\min(u,v)$.',
+          signature: 'Espresso-terracotta-gold surge blade piercing sharply upward at $(1,1)$.'
+        },
+        paramEffects: [
+          { param: 'θ ≥ 1 (upper-tail strength)', text: 'Controls extreme upper co-movement: $\\theta=1$ is flat independence; raising $\\theta$ channels probability into a diagonal ridge spiking at $(1,1)$, increasing $\\lambda_U = 2-2^{1/\\theta}$, $\\tau = 1-1/\\theta$, and $\\rho$.' }
+        ],
+        references: [
+          'Gumbel, E. J. (1960). <em>Bivariate exponential distributions</em>. Journal of the American Statistical Association, 55(292), 698–707.',
+          'Hougaard, P. (1986). <em>A class of multivariate failure time distributions</em>. Biometrika, 73(3), 671–678.',
+          'Nelsen, R. B. (2006). <em>An Introduction to Copulas</em> (2nd ed.). Springer.'
+        ]
+      },
+
+      pareto: {
+        varX: 'x', varY: 'y', supportX: '(0, ∞)', supportY: '(0, ∞)',
+        depText: p => p.a > 2 ? `ρ = ${(1 / p.a).toFixed(3)}` : 'ρ undefined (a ≤ 2)',
+        depHtml: p => p.a > 2 ? `ρ = ${(1 / p.a).toFixed(3)}` : 'ρ undefined (a ≤ 2)',
+        cdf(x, y, p) {
+          if (x <= 0 || y <= 0) return 0;
+          return M.clamp(1 - Math.pow(1 + x, -p.a) - Math.pow(1 + y, -p.a) + Math.pow(1 + x + y, -p.a), 0, 1);
+        },
+        moments(p) {
+          const a = p.a;
+          const ex = a > 1 ? 1 / (a - 1) : NaN;
+          const vx = a > 2 ? a / ((a - 1) * (a - 1) * (a - 2)) : NaN;
+          const cov = a > 2 ? 1 / ((a - 1) * (a - 1) * (a - 2)) : NaN;
+          const rho = a > 2 ? 1 / a : NaN;
+          return [
+            { label: 'E[X]', sym: '$\\frac{1}{a-1}$ ($a>1$)', val: Number.isFinite(ex) ? M.fmtNum(ex) : 'undefined (a ≤ 1)' },
+            { label: 'E[Y]', sym: '$\\frac{1}{a-1}$ ($a>1$)', val: Number.isFinite(ex) ? M.fmtNum(ex) : 'undefined (a ≤ 1)' },
+            { label: 'Var(X)', sym: '$\\frac{a}{(a-1)^2(a-2)}$ ($a>2$)', val: Number.isFinite(vx) ? M.fmtNum(vx) : '∞ (a ≤ 2)' },
+            { label: 'Var(Y)', sym: '$\\frac{a}{(a-1)^2(a-2)}$ ($a>2$)', val: Number.isFinite(vx) ? M.fmtNum(vx) : '∞ (a ≤ 2)' },
+            { label: 'Cov(X, Y)', sym: '$\\frac{1}{(a-1)^2(a-2)}$ ($a>2$)', val: Number.isFinite(cov) ? M.fmtNum(cov) : '∞ (a ≤ 2)' },
+            { label: 'Correlation ρ', sym: '$\\frac{1}{a}$ ($a>2$; undefined for $a\\le 2$)', val: Number.isFinite(rho) ? M.fmtNum(rho) : 'undefined (a ≤ 2)' }
+          ];
+        },
+        formula: {
+          joint: `$$f(x,y) = a(a+1)(1 + x + y)^{-(a+2)}, \\quad x,y > 0,\\; a > 0$$`,
+          cdf: `$$F(x,y) = 1 - (1+x)^{-a} - (1+y)^{-a} + (1+x+y)^{-a}, \\quad x,y \\ge 0$$`,
+          marginal: `$$f_X(x) = a(1+x)^{-(a+1)}, \\qquad f_Y(y) = a(1+y)^{-(a+1)}, \\quad x,y > 0$$`,
+          conditional: `$$\\begin{gathered} f_{Y|X}(y\\mid x) = \\frac{a+1}{1+x}\\left(1+\\frac{y}{1+x}\\right)^{-(a+2)} \\\\ f_{X|Y}(x\\mid y) = \\frac{a+1}{1+y}\\left(1+\\frac{x}{1+y}\\right)^{-(a+2)} \\end{gathered}$$`,
+          mgf: `$$M(t_1,t_2) = E\\!\\left[e^{t_1 X + t_2 Y}\\right] \\text{ does not exist for } t_1 > 0 \\text{ or } t_2 > 0$$`,
+          mgfNote: 'Power-law tails $(1+x+y)^{-(a+2)}$ dominate exponential decay, so $M(t_1,t_2)$ diverges whenever $t_1>0$ or $t_2>0$ (no MGF around $(0,0)$).',
+          cf: `$$\\varphi(t_1,t_2) = a(a+1)\\iint_{(0,\\infty)^2} e^{i(t_1 x + t_2 y)}(1+x+y)^{-(a+2)}\\,dx\\,dy, \\quad (t_1,t_2)\\in\\mathbb{R}^2$$`,
+          cfNote: 'Exists for all $(t_1,t_2)\\in\\mathbb{R}^2$; can also be written via the Gamma-scale mixture $\\varphi(t_1,t_2) = E_G\\!\\left[(1-it_1/G)^{-1}(1-it_2/G)^{-1}\\right]$ where $G\\sim\\mathrm{Gamma}(a,1)$.',
+          identity: `$$\\mathrm{Cov}(X,Y) = \\frac{1}{(a-1)^2(a-2)}, \\qquad \\rho(X,Y) = \\frac{1}{a} \\;\\;(a > 2), \\qquad \\text{undefined when } a \\le 2$$`
+        },
+        anatomy: {
+          support: 'Positive quadrant $(0,\\infty)^2$.',
+          marginals: 'Identical Lomax / Pareto Type II marginals with shape $a$ and scale $1$.',
+          moments: '$E[X]=E[Y]=\\frac{1}{a-1}$ ($a>1$); $\\mathrm{Var}(X)=\\mathrm{Var}(Y)=\\frac{a}{(a-1)^2(a-2)}$ and $\\mathrm{Cov}(X,Y)=\\frac{1}{(a-1)^2(a-2)}$ ($a>2$).',
+          dependence: 'Exact Pearson $\\rho = 1/a$ for $a>2$; when $1 < a \\le 2$, both variance and covariance diverge ($\\infty/\\infty$) so $\\rho$ is undefined.',
+          limits: 'Exact special case of Takahasi’s Bivariate Burr Type XII with $c_1=c_2=1$; density contours are straight parallel lines $x+y=\\text{const}$.',
+          signature: 'Indigo-to-saffron power-law slope anchored sharply at $(0,0)$ with linear diagonal contours.'
+        },
+        paramEffects: [
+          { param: 'a (tail shape)', text: 'Governs tail heaviness, moments, and correlation together: lowering $a$ flattens the density outward, increases $\\rho = 1/a$, and causes variances/covariance to diverge once $a \\le 2$ (making $\\rho$ undefined).' }
+        ],
+        references: [
+          'Lomax, K. S. (1954). <em>Business failures: Another example of the analysis of failure data</em>. Journal of the American Statistical Association, 49(268), 847–852.',
+          'Mardia, K. V. (1962). <em>Multivariate Pareto distributions</em>. Annals of Mathematical Statistics, 33(3), 1008–1015.',
+          'Arnold, B. C. (2015). <em>Pareto Distributions</em> (2nd ed.). Chapman &amp; Hall/CRC.'
+        ]
+      },
+
+      gumbel_exp: {
+        varX: 'x', varY: 'y', supportX: '[0, ∞)', supportY: '[0, ∞)',
+        depHtml: p => `ρ = ${M.gumbelExpCorr(p.theta).toFixed(4)}`,
+        cdf(x, y, p) {
+          if (x <= 0 || y <= 0) return 0;
+          return M.clamp(1 - Math.exp(-x) - Math.exp(-y) + Math.exp(-x - y - p.theta * x * y), 0, 1);
+        },
+        moments(p) {
+          const r = M.gumbelExpCorr(p.theta);
+          return [
+            { label: 'E[X]', sym: '$1$', val: '1.0000' },
+            { label: 'E[Y]', sym: '$1$', val: '1.0000' },
+            { label: 'Var(X)', sym: '$1$', val: '1.0000' },
+            { label: 'Var(Y)', sym: '$1$', val: '1.0000' },
+            { label: 'Cov(X, Y)', sym: '$-1 + \\int_0^\\infty \\frac{e^{-x}}{1+\\theta x}\\,dx$', val: M.fmtNum(r) },
+            { label: 'Correlation ρ', sym: '$\\mathrm{Cov}(X,Y) \\in [-0.40365,\\,0]$', val: M.fmtNum(r) }
+          ];
+        },
+        formula: {
+          joint: `$$f(x,y) = \\big((1+\\theta x)(1+\\theta y) - \\theta\\big)\\,e^{-x-y-\\theta xy}, \\quad x,y \\ge 0,\\; \\theta \\in [0,1]$$`,
+          cdf: `$$F(x,y) = 1 - e^{-x} - e^{-y} + e^{-x-y-\\theta xy}, \\quad x,y \\ge 0$$`,
+          marginal: `$$f_X(x) = e^{-x}, \\qquad f_Y(y) = e^{-y}, \\quad x,y \\ge 0 \\;\\;\\big(\\text{both } \\mathrm{Exp}(1)\\big)$$`,
+          conditional: `$$\\begin{gathered} f_{Y|X}(y\\mid x) = \\big((1+\\theta x)(1+\\theta y)-\\theta\\big)e^{-y-\\theta xy} \\\\ f_{X|Y}(x\\mid y) = \\big((1+\\theta x)(1+\\theta y)-\\theta\\big)e^{-x-\\theta xy} \\end{gathered}$$`,
+          mgf: `$$M(t_1,t_2) = \\frac{1}{1-t_1} + \\frac{1}{1-t_2} - 1 + t_1 t_2\\int_0^\\infty\\frac{e^{-(1-t_1)x}}{1-t_2+\\theta x}\\,dx, \\quad t_1 < 1,\\; t_2 < 1$$`,
+          mgfNote: 'Exists strictly on the open quadrant $t_1 < 1, t_2 < 1$ (matching the $\\mathrm{Exp}(1)$ marginals); reduces to $(1-t_1)^{-1}(1-t_2)^{-1}$ at $\\theta=0$.',
+          cf: `$$\\varphi(t_1,t_2) = \\frac{1}{1-it_1} + \\frac{1}{1-it_2} - 1 - t_1 t_2\\int_0^\\infty\\frac{e^{-(1-it_1)x}}{1-it_2+\\theta x}\\,dx, \\quad (t_1,t_2)\\in\\mathbb{R}^2$$`,
+          cfNote: 'Obtained by analytic continuation $M(it_1,it_2)$ across all real $(t_1,t_2)\\in\\mathbb{R}^2$.',
+          identity: `$$\\mathrm{Cov}(X,Y) = \\rho(\\theta) = -1 + \\int_0^\\infty \\frac{e^{-x}}{1+\\theta x}\\,dx = -1 + \\frac{e^{1/\\theta}}{\\theta}E_1(1/\\theta) \\in [-0.40365,\\,0]$$`
+        },
+        anatomy: {
+          support: 'Nonnegative quadrant $[0,\\infty)^2$.',
+          marginals: 'Standard $\\mathrm{Exp}(1)$ on both axes regardless of $\\theta \\in [0,1]$.',
+          moments: '$E[X]=E[Y]=1$, $\\mathrm{Var}(X)=\\mathrm{Var}(Y)=1$, $\\mathrm{Cov}(X,Y)=\\rho(\\theta)$.',
+          dependence: 'Strictly nonpositive correlation ranging smoothly from $0$ ($\\theta=0$) down to $-0.40365$ ($\\theta=1$).',
+          limits: 'At $\\theta=0$, factors into two independent $\\mathrm{Exp}(1)$ random variables.',
+          signature: 'Deep pine-to-vermilion surface hollowed softly away from the diagonal $x=y$.'
+        },
+        paramEffects: [
+          { param: 'θ ∈ [0, 1] (antagonism)', text: 'Leaves both $\\mathrm{Exp}(1)$ marginals completely invariant while carving mass out of the upper-right diagonal; raising $\\theta$ deepens negative dependence from independence ($\\rho=0$) to maximum antagonism ($\\rho \\approx -0.40365$ at $\\theta=1$).' }
+        ],
+        references: [
+          'Gumbel, E. J. (1960). <em>Bivariate exponential distributions</em>. Journal of the American Statistical Association, 55(292), 698–707.',
+          'Kotz, S., Balakrishnan, N., &amp; Johnson, N. L. (2000). <em>Continuous Multivariate Distributions, Vol. 1: Models and Applications</em> (2nd ed., Ch. 47). Wiley.'
+        ]
+      },
+
+      bivpoisson: {
+        varX: 'x', varY: 'y', supportX: 'ℤ≥₀', supportY: 'ℤ≥₀',
+        depHtml: p => `ρ = ${(p.l3 / Math.sqrt((p.l1 + p.l3) * (p.l2 + p.l3))).toFixed(3)}`,
+        cdf(x, y, p, grid) {
+          return M.discreteCdf(this, p, x, y, grid.dom);
+        },
+        moments(p) {
+          const mx = p.l1 + p.l3, my = p.l2 + p.l3;
+          const rho = p.l3 / Math.sqrt(mx * my);
+          return [
+            { label: 'E[X]', sym: '$\\lambda_1 + \\lambda_3$', val: M.fmtNum(mx, 3) },
+            { label: 'E[Y]', sym: '$\\lambda_2 + \\lambda_3$', val: M.fmtNum(my, 3) },
+            { label: 'Var(X)', sym: '$\\lambda_1 + \\lambda_3$', val: M.fmtNum(mx, 3) },
+            { label: 'Var(Y)', sym: '$\\lambda_2 + \\lambda_3$', val: M.fmtNum(my, 3) },
+            { label: 'Cov(X, Y)', sym: '$\\lambda_3$', val: M.fmtNum(p.l3, 3) },
+            { label: 'Correlation ρ', sym: '$\\frac{\\lambda_3}{\\sqrt{(\\lambda_1+\\lambda_3)(\\lambda_2+\\lambda_3)}}$', val: M.fmtNum(rho) }
+          ];
+        },
+        formula: {
+          joint: `$$P(X=x,Y=y) = e^{-(\\lambda_1+\\lambda_2+\\lambda_3)}\\frac{\\lambda_1^x}{x!}\\frac{\\lambda_2^y}{y!}\\sum_{k=0}^{\\min(x,y)}\\binom{x}{k}\\binom{y}{k}k!\\left(\\frac{\\lambda_3}{\\lambda_1\\lambda_2}\\right)^k$$`,
+          cdf: `$$F(x,y) = P(X\\le x, Y\\le y) = \\sum_{i=0}^{\\lfloor x\\rfloor}\\sum_{j=0}^{\\lfloor y\\rfloor} P(X=i, Y=j), \\quad x,y \\ge 0$$`,
+          marginal: `$$X \\sim \\mathrm{Pois}(\\lambda_1+\\lambda_3), \\qquad Y \\sim \\mathrm{Pois}(\\lambda_2+\\lambda_3)$$`,
+          conditional: `$$\\begin{gathered} Y\\mid(X=x)\\stackrel{d}{=} \\mathrm{Pois}(\\lambda_2)+\\mathrm{Bin}\\!\\left(x,\\frac{\\lambda_3}{\\lambda_1+\\lambda_3}\\right) \\\\ X\\mid(Y=y)\\stackrel{d}{=} \\mathrm{Pois}(\\lambda_1)+\\mathrm{Bin}\\!\\left(y,\\frac{\\lambda_3}{\\lambda_2+\\lambda_3}\\right) \\end{gathered}$$`,
+          mgf: `$$M(t_1,t_2) = \\exp\\!\\Big[\\lambda_1(e^{t_1}-1) + \\lambda_2(e^{t_2}-1) + \\lambda_3(e^{t_1+t_2}-1)\\Big], \\quad (t_1,t_2)\\in\\mathbb{R}^2$$`,
+          mgfNote: 'Exact closed form existing for all $(t_1,t_2)\\in\\mathbb{R}^2$; directly follows from the trivariate reduction $X=Z_1+Z_3$, $Y=Z_2+Z_3$.',
+          cf: `$$\\varphi(t_1,t_2) = \\exp\\!\\Big[\\lambda_1(e^{it_1}-1) + \\lambda_2(e^{it_2}-1) + \\lambda_3(e^{i(t_1+t_2)}-1)\\Big], \\quad (t_1,t_2)\\in\\mathbb{R}^2$$`,
+          cfNote: 'Exact closed form for all $(t_1,t_2)\\in\\mathbb{R}^2$, showing infinite divisibility of the Bivariate Poisson law.',
+          identity: `$$E[X]=\\mathrm{Var}(X)=\\lambda_1+\\lambda_3, \\quad E[Y]=\\mathrm{Var}(Y)=\\lambda_2+\\lambda_3, \\quad \\mathrm{Cov}(X,Y)=\\lambda_3$$`
+        },
+        anatomy: {
+          support: 'Nonnegative integer lattice $\\mathbb{Z}_{\\ge 0}^2$.',
+          marginals: 'Exact univariate Poissons with rates $\\lambda_1+\\lambda_3$ and $\\lambda_2+\\lambda_3$.',
+          moments: '$E[X]=\\mathrm{Var}(X)=\\lambda_1+\\lambda_3$, $E[Y]=\\mathrm{Var}(Y)=\\lambda_2+\\lambda_3$, $\\mathrm{Cov}(X,Y)=\\lambda_3$.',
+          dependence: 'Strictly nonnegative correlation driven purely by the common-shock rate $\\lambda_3$; linear conditional expectations $E[Y\\mid x]=\\lambda_2+\\frac{\\lambda_3}{\\lambda_1+\\lambda_3}x$.',
+          limits: 'Independent Poissons when $\\lambda_3 = 0$; approaches a positively correlated bivariate normal as $\\lambda_1,\\lambda_2,\\lambda_3\\to\\infty$.',
+          signature: 'Prussian-blue-to-marigold beveled ceramic prisms shearing along the positive diagonal $x=y$.'
+        },
+        paramEffects: [
+          { param: 'λ₁, λ₂ (independent rates)', text: 'Shift the marginal means and variances along X and Y independently; increasing $\\lambda_1$ or $\\lambda_2$ relative to $\\lambda_3$ dilutes the correlation $\\rho$.' },
+          { param: 'λ₃ (common shock)', text: 'Equals $\\mathrm{Cov}(X,Y)$ exactly: setting $\\lambda_3=0$ yields independent Poissons, while raising $\\lambda_3$ aligns probability prisms tightly along $x=y$ and lifts both marginal means simultaneously.' }
+        ],
+        references: [
+          'Campbell, J. T. (1934). <em>The Poisson correlation function</em>. Proceedings of the Edinburgh Mathematical Society, 4(1), 18–26.',
+          'Teicher, H. (1954). <em>On the multivariate Poisson distribution</em>. Skandinavisk Aktuarietidskrift, 37, 1–9.',
+          'Johnson, N. L., Kotz, S., &amp; Balakrishnan, N. (1997). <em>Discrete Multivariate Distributions</em>. Wiley.',
+          'Karlis, D., &amp; Ntzoufras, I. (2003). <em>Analysis of sports data by using bivariate Poisson models</em>. Journal of the Royal Statistical Society: Series D (The Statistician), 52(3), 381–393.'
+        ]
+      },
+
+      bivhyper: {
+        varX: 'x', varY: 'y', supportX: '{0,…,min(K₁,n)}', supportY: '{0,…,min(K₂,n)}',
+        depHtml: p => `ρ = ${(-Math.sqrt((p.K1 * p.K2) / ((p.N - p.K1) * (p.N - p.K2)))).toFixed(3)}`,
+        cdf(x, y, p, grid) {
+          return M.discreteCdf(this, p, x, y, grid.dom);
+        },
+        moments(p) {
+          const { N, K1, K2, n } = p;
+          const fpc = (N - n) / (N - 1);
+          const p1 = K1 / N, p2 = K2 / N;
+          const ex = n * p1, ey = n * p2;
+          const vx = n * p1 * (1 - p1) * fpc, vy = n * p2 * (1 - p2) * fpc;
+          const cov = -n * p1 * p2 * fpc;
+          const rho = -Math.sqrt((K1 * K2) / ((N - K1) * (N - K2)));
+          return [
+            { label: 'E[X]', sym: '$n\\frac{K_1}{N}$', val: M.fmtNum(ex, 3) },
+            { label: 'E[Y]', sym: '$n\\frac{K_2}{N}$', val: M.fmtNum(ey, 3) },
+            { label: 'Var(X)', sym: '$n\\frac{K_1}{N}\\left(1-\\frac{K_1}{N}\\right)\\frac{N-n}{N-1}$', val: M.fmtNum(vx, 3) },
+            { label: 'Var(Y)', sym: '$n\\frac{K_2}{N}\\left(1-\\frac{K_2}{N}\\right)\\frac{N-n}{N-1}$', val: M.fmtNum(vy, 3) },
+            { label: 'Cov(X, Y)', sym: '$-n\\frac{K_1 K_2}{N^2}\\frac{N-n}{N-1}$', val: M.fmtNum(cov, 3) },
+            { label: 'Correlation ρ', sym: '$-\\sqrt{\\frac{K_1 K_2}{(N-K_1)(N-K_2)}}$ (indep. of $n$)', val: M.fmtNum(rho) }
+          ];
+        },
+        formula: {
+          joint: `$$P(X=x,Y=y) = \\frac{\\binom{K_1}{x}\\binom{K_2}{y}\\binom{N-K_1-K_2}{n-x-y}}{\\binom{N}{n}}$$`,
+          cdf: `$$F(x,y) = P(X\\le x, Y\\le y) = \\sum_{i=0}^{\\lfloor x\\rfloor}\\sum_{j=0}^{\\lfloor y\\rfloor} P(X=i, Y=j)$$`,
+          marginal: `$$X \\sim \\mathrm{Hyper}(N,K_1,n), \\qquad Y \\sim \\mathrm{Hyper}(N,K_2,n)$$`,
+          conditional: `$$\\begin{gathered} Y\\mid(X=x) \\sim \\mathrm{Hyper}(N-K_1,\\, K_2,\\, n-x) \\\\ X\\mid(Y=y) \\sim \\mathrm{Hyper}(N-K_2,\\, K_1,\\, n-y) \\end{gathered}$$`,
+          mgf: `$$M(t_1,t_2) = \\sum_{x,y} e^{t_1 x + t_2 y}\\,\\frac{\\binom{K_1}{x}\\binom{K_2}{y}\\binom{N-K_1-K_2}{n-x-y}}{\\binom{N}{n}}, \\quad (t_1,t_2)\\in\\mathbb{R}^2$$`,
+          mgfNote: 'Finite sum over the feasible urn polygon, so $M(t_1,t_2)$ exists for all $(t_1,t_2)\\in\\mathbb{R}^2$ (expressible via Appell’s hypergeometric function $F_1$).',
+          cf: `$$\\varphi(t_1,t_2) = \\sum_{x,y} e^{i(t_1 x + t_2 y)}\\,\\frac{\\binom{K_1}{x}\\binom{K_2}{y}\\binom{N-K_1-K_2}{n-x-y}}{\\binom{N}{n}}, \\quad (t_1,t_2)\\in\\mathbb{R}^2$$`,
+          cfNote: 'Finite trigonometric polynomial existing everywhere on $\\mathbb{R}^2$.',
+          identity: `$$\\mathrm{Cov}(X,Y) = -n\\frac{K_1 K_2}{N^2}\\frac{N-n}{N-1}, \\qquad \\rho(X,Y) = -\\sqrt{\\frac{K_1 K_2}{(N-K_1)(N-K_2)}} \\;\\;(\\text{independent of } n!)$$`
+        },
+        anatomy: {
+          support: 'Feasible urn polygon: $0\\le x\\le K_1$, $0\\le y\\le K_2$, $0\\le n-x-y\\le N-K_1-K_2$.',
+          marginals: 'Univariate Hypergeometric distributions: $\\mathrm{Hyper}(N,K_1,n)$ and $\\mathrm{Hyper}(N,K_2,n)$.',
+          moments: '$E[X]=n\\frac{K_1}{N}$, $E[Y]=n\\frac{K_2}{N}$, $\\mathrm{Cov}(X,Y)=-n\\frac{K_1 K_2}{N^2}\\frac{N-n}{N-1}$.',
+          dependence: 'Negative correlation completely independent of sample size $n$; conditional laws remain exact univariate Hypergeometric.',
+          limits: 'As $N\\to\\infty$ with fixed proportions $p_i = K_i/N$, converges to the Trinomial$(n, p_1, p_2)$ distribution.',
+          signature: 'Burgundy-to-ochre beveled ceramic columns clipped strictly inside a hexagonal feasible polygon.'
+        },
+        paramEffects: [
+          { param: 'K₁, K₂ (type counts)', text: 'Control class proportions $K_i/N$ and negative correlation: larger $K_1$ and $K_2$ relative to $N$ intensify competition for the $n$ slots, pushing $\\rho$ closer to $-1$.' },
+          { param: 'n (sample draws) & N (urn size)', text: 'Increasing $n$ scales means linearly and expands the feasible lattice while the finite-population factor $(N-n)/(N-1)$ narrows variance as $n\\to N$ — remarkably leaving $\\rho$ completely unchanged.' }
+        ],
+        references: [
+          'Feller, W. (1957). <em>An Introduction to Probability Theory and Its Applications, Vol. 1</em> (2nd ed.). Wiley.',
+          'Johnson, N. L., Kotz, S., &amp; Balakrishnan, N. (1997). <em>Discrete Multivariate Distributions</em> (Ch. 39). Wiley.'
+        ]
+      }
+    };
+
+    PLATES.forEach(pl => {
+      const ext = PLATE_EXTRAS[pl.id];
+      if (!ext) return;
+      Object.assign(pl, ext);
+    });
+
+
     /*************************************************************************
      * 4. STATE
      *************************************************************************/
     const state = {
       view: 'hero', night: false,
       currentId: 'burr',
-      style: 'strata', showSlice: true, sliceFrac: 0.5, monoTab: 'formula',
+      style: 'strata', showSlice: true, sliceFrac: 0.5, sliceYFrac: 0.5, monoTab: 'formula',
       autoOrbit: false, streaming: false, streamTimer: null,
       duelA: 'burr', duelB: 'pareto', duelStyle: 'strata',
       paramsById: {}, gridCache: null,
@@ -1848,12 +2571,61 @@
         ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(w, 0); ctx.stroke();
       }
 
+      // Interactive Studio overlays: dual slice crosshair + density colorbar + axis ticks
+      if (opts.showAxes) {
+        const fg = state.night ? '#EFEAE0' : '#1A1815';
+        const pillBg = state.night ? 'rgba(21,20,18,0.78)' : 'rgba(246,242,234,0.82)';
+        const fmtTick = (v, isPi) => {
+          if (grid.isDiscrete) return String(Math.round(v));
+          if (isPi) return v < -1 ? '−π' : (v > 1 ? 'π' : '0');
+          return Math.abs(v) < 1e-6 ? '0' : v.toFixed(1);
+        };
+        const isPi = plate.id === 'bvm';
+
+        // Slim vertical density colorbar on right margin
+        const cbW = 7, cbH = Math.max(46, h - 42), cbX = w - cbW - 7, cbY = 18;
+        for (let i = 0; i < cbH; i++) {
+          const t = 1 - i / Math.max(1, cbH - 1);
+          const rgb = M.sampleRamp(plate.palette, Math.pow(t, 0.78));
+          ctx.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+          ctx.fillRect(cbX, cbY + i, cbW, 1.5);
+        }
+        ctx.strokeStyle = state.night ? 'rgba(239,234,224,0.45)' : 'rgba(25,21,17,0.45)';
+        ctx.lineWidth = 0.8; ctx.strokeRect(cbX, cbY, cbW, cbH);
+
+        ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+        const drawTag = (txt, tx, ty, align = 'left') => {
+          ctx.textAlign = align; ctx.textBaseline = 'middle';
+          const tw = ctx.measureText(txt).width + 6;
+          const bx = align === 'right' ? tx - tw + 3 : (align === 'center' ? tx - tw / 2 : tx - 3);
+          ctx.fillStyle = pillBg;
+          ctx.fillRect(bx, ty - 6.5, tw, 13);
+          ctx.fillStyle = fg;
+          ctx.fillText(txt, tx, ty + 0.5);
+        };
+        drawTag(grid.maxZ >= 10 ? grid.maxZ.toFixed(1) : grid.maxZ.toFixed(2), w - 6, 9, 'right');
+        drawTag('0', w - 6, cbY + cbH + 9, 'right');
+
+        // Domain ticks for X and Y
+        const vx = plate.varX || 'x', vy = plate.varY || 'y';
+        drawTag(`${vx}: ${fmtTick(grid.dom.xMin, isPi)}`, 6, h - 9, 'left');
+        drawTag(fmtTick(grid.dom.xMax, isPi), w - 22, h - 9, 'right');
+        drawTag(`${vy}: ${fmtTick(grid.dom.yMax, isPi)}`, 6, 9, 'left');
+      }
+
       if (opts.showSlice) {
         const sx = state.sliceFrac * w;
+        const sy = (1 - state.sliceYFrac) * h;
         ctx.save();
         ctx.strokeStyle = state.night ? '#FFF3D1' : '#11100E';
-        ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.7; ctx.setLineDash([4, 3]);
         ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+        ctx.strokeStyle = state.night ? '#E6B87A' : '#5E4B3B';
+        ctx.lineWidth = 1.5; ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = state.night ? '#FFF3D1' : '#11100E';
+        ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
     }
@@ -1889,20 +2661,20 @@
       rim.position.set(-7, 5, -6); scene.add(rim);
     }
 
-    function makeAxisSprite(text) {
-      const c = document.createElement('canvas'); c.width = 128; c.height = 48;
+    function makeAxisSprite(text, scaleW = 1.35) {
+      const c = document.createElement('canvas'); c.width = 224; c.height = 48;
       const ctx = c.getContext('2d');
-      ctx.font = '600 22px "IBM Plex Mono", monospace';
+      ctx.font = '600 20px "IBM Plex Mono", monospace';
       ctx.fillStyle = state.night ? '#D8D0C2' : '#26221D';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(text, 64, 24);
+      ctx.fillText(text, 112, 24);
       const tex = new THREE.CanvasTexture(c);
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-      sp.scale.set(1.15, 0.42, 1);
+      sp.scale.set(scaleW, 0.36, 1);
       return sp;
     }
 
-    function buildPedestalAndAxes(dom) {
+    function buildPedestalAndAxes(dom, plate, gridInfo) {
       const g = new THREE.Group();
       const base = new THREE.Mesh(
         new THREE.BoxGeometry(SPAN + 1.1, 0.22, SPAN + 1.1),
@@ -1913,14 +2685,27 @@
       grid.position.y = 0.002; g.add(grid);
 
       if (dom) {
-        const lineMat = new THREE.LineBasicMaterial({ color: state.night ? 0xD8D0C2 : 0x26221D, transparent: true, opacity: 0.55 });
+        const lineMat = new THREE.LineBasicMaterial({ color: state.night ? 0xD8D0C2 : 0x26221D, transparent: true, opacity: 0.58 });
         const h = SPAN / 2 + 0.22;
         g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-h, 0.01, h), new THREE.Vector3(h, 0.01, h)]), lineMat));
         g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-h, 0.01, h), new THREE.Vector3(-h, 0.01, -h)]), lineMat));
-        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-h, 0.01, -h), new THREE.Vector3(-h, HEIGHT, -h)]), lineMat));
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-h, 0.01, -h), new THREE.Vector3(-h, HEIGHT + 0.15, -h)]), lineMat));
 
-        const lx = makeAxisSprite(`X · ${dom.xMax.toFixed(1)}`); lx.position.set(0, -0.02, h + 0.45); g.add(lx);
-        const ly = makeAxisSprite(`Y · ${dom.yMax.toFixed(1)}`); ly.position.set(-h - 0.52, -0.02, 0); g.add(ly);
+        const isPi = plate && plate.id === 'bvm';
+        const isDisc = plate && plate.geometryType === 'discrete';
+        const vx = (plate && plate.varX ? plate.varX : 'X').toUpperCase();
+        const vy = (plate && plate.varY ? plate.varY : 'Y').toUpperCase();
+        const fmt = v => isDisc ? String(Math.round(v)) : (isPi ? (v < -1 ? '−π' : (v > 1 ? 'π' : '0')) : (Math.abs(v) < 1e-6 ? '0' : v.toFixed(1)));
+
+        const lx = makeAxisSprite(`${vx} [${fmt(dom.xMin)}, ${fmt(dom.xMax)}]`, 1.65);
+        lx.position.set(0, -0.02, h + 0.46); g.add(lx);
+        const ly = makeAxisSprite(`${vy} [${fmt(dom.yMin)}, ${fmt(dom.yMax)}]`, 1.65);
+        ly.position.set(-h - 0.58, -0.02, 0); g.add(ly);
+
+        const zLabel = isDisc ? 'P(X,Y)' : (plate && plate.varX === 'u' ? 'c(u,v)' : 'f(x,y)');
+        const maxZStr = gridInfo ? (gridInfo.maxZ >= 10 ? gridInfo.maxZ.toFixed(1) : gridInfo.maxZ.toFixed(2)) : '';
+        const lz = makeAxisSprite(maxZStr ? `${zLabel} ≤ ${maxZStr}` : zLabel, 1.65);
+        lz.position.set(-h - 0.18, HEIGHT + 0.38, -h); g.add(lz);
       }
       return g;
     }
@@ -1958,7 +2743,7 @@
 
     function buildSculpture(plate, p, grid, style, withAxes = true) {
       const group = new THREE.Group();
-      group.add(buildPedestalAndAxes(withAxes ? grid.dom : null));
+      group.add(buildPedestalAndAxes(withAxes ? grid.dom : null, plate, grid));
       const { maxZ } = grid;
 
       // Discrete: Beveled ceramic ExtrudeGeometry columns + dark EdgesGeometry outlines
@@ -2109,25 +2894,56 @@
     function buildGlassSlice(grid) {
       const g = new THREE.Group();
       if (!state.showSlice || !grid) return g;
-      const xPos = (state.sliceFrac - 0.5) * SPAN;
-      const sheet = new THREE.Mesh(
-        new THREE.PlaneGeometry(SPAN + 0.12, HEIGHT + 0.32),
-        new THREE.MeshBasicMaterial({ color: state.night ? 0xFFF3D1 : 0x11100E, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false })
-      );
-      sheet.rotation.y = Math.PI / 2; sheet.position.set(xPos, HEIGHT * 0.52, 0);
-      g.add(sheet);
-
+      const spanScale = grid.isDiscrete ? SPAN * 0.86 : SPAN;
       const cIdx = Math.round(state.sliceFrac * (grid.nx - 1));
-      const pts = [];
-      for (let r = 0; r < grid.ny; r++) {
-        pts.push(new THREE.Vector3(xPos, (grid.z[r][cIdx] / grid.maxZ) * HEIGHT + 0.04, (0.5 - r / Math.max(1, grid.ny - 1)) * SPAN));
-      }
-      const curve = new THREE.CatmullRomCurve3(pts);
-      const tube = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 48, 0.032, 6, false),
-        new THREE.MeshBasicMaterial({ color: state.night ? 0xFFF3D1 : 0x11100E })
+      const rIdx = Math.round(state.sliceYFrac * (grid.ny - 1));
+      const xPos = grid.isDiscrete ? (cIdx / Math.max(1, grid.nx - 1) - 0.5) * spanScale : (state.sliceFrac - 0.5) * SPAN;
+      const zPos = grid.isDiscrete ? (0.5 - rIdx / Math.max(1, grid.ny - 1)) * spanScale : (0.5 - state.sliceYFrac) * SPAN;
+
+      const sheetX = new THREE.Mesh(
+        new THREE.PlaneGeometry(SPAN + 0.12, HEIGHT + 0.32),
+        new THREE.MeshBasicMaterial({ color: state.night ? 0xFFF3D1 : 0x11100E, transparent: true, opacity: 0.075, side: THREE.DoubleSide, depthWrite: false })
       );
-      g.add(tube);
+      sheetX.rotation.y = Math.PI / 2; sheetX.position.set(xPos, HEIGHT * 0.52, 0);
+      g.add(sheetX);
+
+      const sheetY = new THREE.Mesh(
+        new THREE.PlaneGeometry(SPAN + 0.12, HEIGHT + 0.32),
+        new THREE.MeshBasicMaterial({ color: state.night ? 0xE6B87A : 0x5E4B3B, transparent: true, opacity: 0.055, side: THREE.DoubleSide, depthWrite: false })
+      );
+      sheetY.position.set(0, HEIGHT * 0.52, zPos);
+      g.add(sheetY);
+
+      const matX = new THREE.MeshBasicMaterial({ color: state.night ? 0xFFF3D1 : 0x11100E });
+      const matY = new THREE.MeshBasicMaterial({ color: state.night ? 0xE6B87A : 0x6B4F3B });
+
+      if (grid.isDiscrete) {
+        const beadGeo = new THREE.SphereGeometry(0.065, 10, 8);
+        for (let r = 0; r < grid.ny; r++) {
+          if (grid.z[r][cIdx] < 1e-5) continue;
+          const m = new THREE.Mesh(beadGeo, matX);
+          m.position.set(xPos, (grid.z[r][cIdx] / grid.maxZ) * HEIGHT + 0.07, (0.5 - r / Math.max(1, grid.ny - 1)) * spanScale);
+          g.add(m);
+        }
+        for (let c = 0; c < grid.nx; c++) {
+          if (grid.z[rIdx][c] < 1e-5) continue;
+          const m = new THREE.Mesh(beadGeo, matY);
+          m.position.set((c / Math.max(1, grid.nx - 1) - 0.5) * spanScale, (grid.z[rIdx][c] / grid.maxZ) * HEIGHT + 0.07, zPos);
+          g.add(m);
+        }
+      } else {
+        const ptsX = [];
+        for (let r = 0; r < grid.ny; r++) {
+          ptsX.push(new THREE.Vector3(xPos, (grid.z[r][cIdx] / grid.maxZ) * HEIGHT + 0.04, (0.5 - r / Math.max(1, grid.ny - 1)) * SPAN));
+        }
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsX), 48, 0.03, 6, false), matX));
+
+        const ptsY = [];
+        for (let c = 0; c < grid.nx; c++) {
+          ptsY.push(new THREE.Vector3((c / Math.max(1, grid.nx - 1) - 0.5) * SPAN, (grid.z[rIdx][c] / grid.maxZ) * HEIGHT + 0.04, zPos));
+        }
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsY), 48, 0.026, 6, false), matY));
+      }
       return g;
     }
 
@@ -2218,41 +3034,117 @@
     /*************************************************************************
      * 9. SVG MINI-PLOTS (MARGINALS & CONDITIONAL SLICE)
      *************************************************************************/
-    function renderSvgCurve(svgEl, vals, color, w, h, markerFrac = null) {
+    function renderSvgCurve(svgEl, vals, color, w, h, opts = {}) {
+      const { markerFrac = null, markerColor = null, isDiscrete = false, minLabel = '', maxLabel = '' } = opts;
       const maxV = Math.max(1e-6, ...vals);
-      const pad = 6, plotH = h - pad * 2, step = w / Math.max(1, vals.length - 1);
-      const pts = vals.map((v, i) => `${(i * step).toFixed(1)},${(h - pad - (v / maxV) * plotH).toFixed(1)}`);
-      const area = `M0,${h - pad} L${pts.join(' L')} L${w},${h - pad} Z`;
-      const stroke = `M${pts.join(' L')}`;
-      const marker = markerFrac !== null
-        ? `<line x1="${(markerFrac * w).toFixed(1)}" y1="0" x2="${(markerFrac * w).toFixed(1)}" y2="${h}" stroke="${state.night ? '#FFF3D1' : '#11100E'}" stroke-width="1.4" stroke-dasharray="3,2"/>`
+      const padTop = 6, padBot = 13, plotH = h - padTop - padBot;
+      const baseY = h - padBot;
+      const tickColor = state.night ? '#9D9587' : '#6A635A';
+      let body = '';
+
+      if (isDiscrete) {
+        const n = vals.length;
+        const slot = w / Math.max(1, n);
+        const barW = Math.max(3, Math.min(12, slot * 0.54));
+        for (let i = 0; i < n; i++) {
+          const bh = (vals[i] / maxV) * plotH;
+          const cx = (i + 0.5) * slot;
+          body += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="1.2" fill="${color}" fill-opacity="0.72"/>`;
+        }
+      } else {
+        const step = w / Math.max(1, vals.length - 1);
+        const pts = vals.map((v, i) => `${(i * step).toFixed(1)},${(baseY - (v / maxV) * plotH).toFixed(1)}`);
+        const area = `M0,${baseY} L${pts.join(' L')} L${w},${baseY} Z`;
+        const stroke = `M${pts.join(' L')}`;
+        body = `<path d="${area}" fill="${color}" fill-opacity="0.24"/><path d="${stroke}" fill="none" stroke="${color}" stroke-width="1.9"/>`;
+      }
+
+      const mCol = markerColor || (state.night ? '#FFF3D1' : '#11100E');
+      const markerX = isDiscrete && markerFrac !== null
+        ? ((Math.round(markerFrac * (vals.length - 1)) + 0.5) / Math.max(1, vals.length)) * w
+        : (markerFrac !== null ? markerFrac * w : null);
+      const marker = markerX !== null
+        ? `<line x1="${markerX.toFixed(1)}" y1="0" x2="${markerX.toFixed(1)}" y2="${baseY}" stroke="${mCol}" stroke-width="1.4" stroke-dasharray="3,2"/>`
         : '';
-      svgEl.innerHTML = `<path d="${area}" fill="${color}" fill-opacity="0.26"/><path d="${stroke}" fill="none" stroke="${color}" stroke-width="2"/>${marker}`;
+      const axis = `<line x1="0" y1="${baseY}" x2="${w}" y2="${baseY}" stroke="${tickColor}" stroke-opacity="0.35" stroke-width="0.8"/>`;
+      const ticks = (minLabel || maxLabel)
+        ? `<text x="3" y="${h - 2.5}" fill="${tickColor}" font-size="8.2" font-family="IBM Plex Mono, monospace">${minLabel}</text><text x="${w - 3}" y="${h - 2.5}" text-anchor="end" fill="${tickColor}" font-size="8.2" font-family="IBM Plex Mono, monospace">${maxLabel}</text>`
+        : '';
+      svgEl.innerHTML = `${body}${axis}${marker}${ticks}`;
     }
 
     function render2DLinked() {
       const plate = getPlate(state.currentId), grid = state.gridCache;
       if (!grid) return;
-      drawRisograph(document.getElementById('risoCanvas'), plate, grid, { showSlice: state.showSlice });
-      renderSvgCurve(document.getElementById('margXSvg'), grid.margX, plate.accent, 180, 68, state.sliceFrac);
-      renderSvgCurve(document.getElementById('margYSvg'), grid.margY, plate.accent, 180, 68, null);
+      const p = state.paramsById[plate.id];
+      const isDisc = grid.isDiscrete;
+      const isPi = plate.id === 'bvm';
+      const fmtEnd = v => isDisc ? String(Math.round(v)) : (isPi ? (v < -1 ? '−π' : (v > 1 ? 'π' : '0')) : (Math.abs(v) < 1e-6 ? '0' : v.toFixed(1)));
+      const vx = plate.varX || 'x', vy = plate.varY || 'y';
+      const VX = vx.toUpperCase(), VY = vy.toUpperCase();
+
+      drawRisograph(document.getElementById('risoCanvas'), plate, grid, { showSlice: state.showSlice, showAxes: true });
+      renderSvgCurve(document.getElementById('margXSvg'), grid.margX, plate.accent, 180, 68, {
+        markerFrac: state.sliceFrac, isDiscrete: isDisc,
+        minLabel: fmtEnd(grid.dom.xMin), maxLabel: fmtEnd(grid.dom.xMax)
+      });
+      renderSvgCurve(document.getElementById('margYSvg'), grid.margY, plate.accent, 180, 68, {
+        markerFrac: state.sliceYFrac, markerColor: state.night ? '#E6B87A' : '#6B4F3B', isDiscrete: isDisc,
+        minLabel: fmtEnd(grid.dom.yMin), maxLabel: fmtEnd(grid.dom.yMax)
+      });
 
       const cIdx = Math.round(state.sliceFrac * (grid.nx - 1));
       const x0 = grid.xs[cIdx];
-      const condRaw = grid.ys.map((_, r) => grid.z[r][cIdx]);
-      const sumC = condRaw.reduce((a, b) => a + b * grid.dy, 0);
-      const condNorm = sumC > 1e-8 ? condRaw.map(v => v / sumC) : condRaw;
-      renderSvgCurve(document.getElementById('condSvg'), condNorm, plate.accent, 360, 74, null);
+      const evalCond = (xVal, yVal, fallback) => {
+        if (!plate.rawPdf) return fallback;
+        const v = plate.rawPdf(xVal, yVal, p);
+        return Number.isFinite(v) && v > 0 ? v : 0;
+      };
+      const condRawY = grid.ys.map((yVal, r) => evalCond(x0, yVal, grid.z[r][cIdx]));
+      const sumCY = condRawY.reduce((a, b) => a + b * grid.dy, 0);
+      const condNormY = sumCY > 1e-8 ? condRawY.map(v => v / sumCY) : condRawY;
+      renderSvgCurve(document.getElementById('condSvg'), condNormY, plate.accent, 180, 68, {
+        isDiscrete: isDisc, minLabel: fmtEnd(grid.dom.yMin), maxLabel: fmtEnd(grid.dom.yMax)
+      });
 
-      document.getElementById('sliceVal').textContent = grid.isDiscrete ? String(x0) : x0.toFixed(2);
-      document.getElementById('margXTag').textContent = plate.support;
-      document.getElementById('margYTag').textContent = plate.support;
+      const rIdx = Math.round(state.sliceYFrac * (grid.ny - 1));
+      const y0 = grid.ys[rIdx];
+      const condRawX = grid.xs.map((xVal, c) => evalCond(xVal, y0, grid.z[rIdx][c]));
+      const sumCX = condRawX.reduce((a, b) => a + b * grid.dx, 0);
+      const condNormX = sumCX > 1e-8 ? condRawX.map(v => v / sumCX) : condRawX;
+      renderSvgCurve(document.getElementById('condXSvg'), condNormX, plate.accent, 180, 68, {
+        isDiscrete: isDisc, minLabel: fmtEnd(grid.dom.xMin), maxLabel: fmtEnd(grid.dom.xMax)
+      });
+
+      document.getElementById('sliceXLabel').innerHTML = `Slice ${vx}<sub>0</sub>`;
+      document.getElementById('sliceYLabel').innerHTML = `Slice ${vy}<sub>0</sub>`;
+      document.getElementById('sliceVal').textContent = isDisc ? String(x0) : x0.toFixed(2);
+      document.getElementById('sliceYVal').textContent = isDisc ? String(y0) : y0.toFixed(2);
+
+      document.getElementById('margXTitle').innerHTML = isDisc ? `P(${VX} = ${vx})` : `f<sub>${VX}</sub>(${vx})`;
+      document.getElementById('margYTitle').innerHTML = isDisc ? `P(${VY} = ${vy})` : `f<sub>${VY}</sub>(${vy})`;
+      document.getElementById('condTitle').innerHTML = isDisc ? `P(${VY}|${VX}=${vx}<sub>0</sub>)` : `f<sub>${VY}|${VX}</sub>(${vy}|${vx}<sub>0</sub>)`;
+      document.getElementById('condXTitle').innerHTML = isDisc ? `P(${VX}|${VY}=${vy}<sub>0</sub>)` : `f<sub>${VX}|${VY}</sub>(${vx}|${vy}<sub>0</sub>)`;
+
+      document.getElementById('margXTag').textContent = plate.supportX || plate.support;
+      document.getElementById('margYTag').textContent = plate.supportY || plate.support;
+
       if (plate.condBounds) {
         const [a, b] = plate.condBounds(x0);
-        document.getElementById('condRangeTag').textContent = `y ∈ (${a.toFixed(2)}, ${b.toFixed(2)})`;
+        document.getElementById('condRangeTag').textContent = `(${a.toFixed(2)}, ${b.toFixed(2)})`;
       } else {
-        document.getElementById('condRangeTag').textContent = `peak ${Math.max(...condNorm).toFixed(2)}`;
+        document.getElementById('condRangeTag').textContent = `pk ${Math.max(...condNormY).toFixed(2)}`;
       }
+      if (plate.condBoundsY) {
+        const [a, b] = plate.condBoundsY(y0);
+        document.getElementById('condXRangeTag').textContent = `(${a.toFixed(2)}, ${b.toFixed(2)})`;
+      } else {
+        document.getElementById('condXRangeTag').textContent = `pk ${Math.max(...condNormX).toFixed(2)}`;
+      }
+
+      const cdfVal = plate.cdf ? plate.cdf(x0, y0, p, grid) : M.gridCdf(grid, x0, y0);
+      const cdfSym = plate.varX === 'u' ? 'C' : 'F';
+      document.getElementById('cdfReadout').innerHTML = `${cdfSym}(${vx}<sub>0</sub>,${vy}<sub>0</sub>) = ${cdfVal.toFixed(4)}`;
     }
 
     /*************************************************************************
@@ -2269,12 +3161,13 @@
       studioScene.add(studioGroup); studioScene.add(sliceGroup);
 
       document.getElementById('supportPill').textContent = plate.support;
-      document.getElementById('massPill').textContent = plate.geometryType === 'discrete' ? `Σ P ≈ ${grid.mass.toFixed(3)}` : `∬ f dx dy ≈ ${grid.mass.toFixed(2)}`;
-      document.getElementById('depPill').textContent = plate.depText(p);
+      document.getElementById('massPill').textContent = plate.geometryType === 'discrete' ? `Σ P (grid) ≈ ${grid.mass.toFixed(3)}` : `Window ∬ f ≈ ${grid.mass.toFixed(2)}`;
+      document.getElementById('depPill').innerHTML = plate.depHtml ? plate.depHtml(p) : plate.depText(p);
       const showCap = plate.capZ && grid.rawMax > plate.capZ;
       document.getElementById('capPill').style.display = showCap ? 'inline-block' : 'none';
       if (showCap) document.getElementById('capPill').textContent = `Relief capped at ${plate.capZ.toFixed(1)}`;
       render2DLinked();
+      if (state.monoTab === 'anatomy') updateLiveMoments();
     }
 
     function buildStudioSliders(plate) {
@@ -2297,28 +3190,83 @@
       }));
     }
 
+    function updateLiveMoments() {
+      const plate = getPlate(state.currentId);
+      const p = state.paramsById[plate.id];
+      const grid = state.gridCache || computeGrid(plate, p);
+      if (!plate.moments) return;
+      const rows = plate.moments(p, grid);
+      rows.forEach((row, idx) => {
+        const cell = document.getElementById(`mval_${idx}`);
+        if (cell) cell.textContent = row.val;
+      });
+    }
+
     function renderMonograph() {
       const plate = getPlate(state.currentId), box = document.getElementById('monoContent');
+      const p = state.paramsById[plate.id];
       if (state.monoTab === 'formula') {
+        const f = plate.formula;
+        const jointTitle = plate.geometryType === 'discrete' ? 'Joint PMF' : (plate.varX === 'u' ? 'Joint Copula Density (PDF)' : 'Joint PDF');
+        const cdfTitle = plate.varX === 'u'
+          ? 'Joint Copula CDF $C(u,v) = P(U\\le u, V\\le v)$'
+          : (plate.id === 'bvm'
+              ? 'Joint CDF $F(\\theta_1,\\theta_2) = P(\\Theta_1\\le \\theta_1, \\Theta_2\\le \\theta_2)$'
+              : 'Joint CDF $F(x,y) = P(X\\le x, Y\\le y)$');
+        const condTitle = plate.varX === 'u'
+          ? 'Conditional Distributions ($V\\mid U$ &amp; $U\\mid V$)'
+          : (plate.id === 'bvm'
+              ? 'Conditional Distributions ($\\Theta_2\\mid \\Theta_1$ &amp; $\\Theta_1\\mid \\Theta_2$)'
+              : 'Conditional Distributions ($Y\\mid X$ &amp; $X\\mid Y$)');
         box.innerHTML = `<div class="formula-grid">
-          <div class="formula-card full"><div class="anatomy-k">Joint PDF / PMF</div><div class="formula-math">${plate.formula.joint}</div></div>
-          <div class="formula-card"><div class="anatomy-k">Marginals &amp; Conditional</div><div class="formula-math">${plate.formula.marginal}</div></div>
-          <div class="formula-card"><div class="anatomy-k">Key Identity</div><div class="formula-math">${plate.formula.identity}</div></div>
+          <div class="formula-card"><div class="anatomy-k">${jointTitle}</div><div class="formula-math">${f.joint}</div></div>
+          <div class="formula-card"><div class="anatomy-k">${cdfTitle}</div><div class="formula-math">${f.cdf}</div></div>
+          <div class="formula-card"><div class="anatomy-k">Marginal Distributions</div><div class="formula-math">${f.marginal}</div></div>
+          <div class="formula-card"><div class="anatomy-k">${condTitle}</div><div class="formula-math">${f.conditional}</div></div>
+          <div class="formula-card"><div class="anatomy-k">Moment Generating Function (MGF)</div><div class="formula-math">${f.mgf}</div>${f.mgfNote ? `<p class="formula-note">${f.mgfNote}</p>` : ''}</div>
+          <div class="formula-card"><div class="anatomy-k">Characteristic Function (CF)</div><div class="formula-math">${f.cf}</div>${f.cfNote ? `<p class="formula-note">${f.cfNote}</p>` : ''}</div>
+          <div class="formula-card full"><div class="anatomy-k">Dependence &amp; Structural Identity</div><div class="formula-math">${f.identity}</div></div>
         </div>`;
       } else if (state.monoTab === 'anatomy') {
         const a = plate.anatomy;
-        box.innerHTML = `<div class="anatomy-grid">
+        const grid = state.gridCache || computeGrid(plate, p);
+        const rows = plate.moments ? plate.moments(p, grid) : [];
+        const momentsHtml = rows.length ? `
+          <div class="moments-panel">
+            <div class="moments-head">
+              <span class="anatomy-k" style="margin:0;">Means, Variances, Covariance &amp; Correlation</span>
+              <span class="micro-label" style="font-size:0.6rem;">Live values update with sliders</span>
+            </div>
+            <table class="moments-table">
+              <thead><tr><th>Quantity</th><th>Exact Expression</th><th>Live Value</th></tr></thead>
+              <tbody>
+                ${rows.map((r, i) => `<tr><td class="m-sym">${r.label}</td><td>${r.sym}</td><td class="m-val" id="mval_${i}">${r.val}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : '';
+        const effectsHtml = plate.paramEffects ? `
+          <div class="param-effects-panel">
+            <div class="anatomy-k" style="margin:0;">Effect of the Parameters</div>
+            <ul class="param-effects-list">
+              ${plate.paramEffects.map(e => `<li><strong>${e.param}:</strong> ${e.text}</li>`).join('')}
+            </ul>
+          </div>` : '';
+        box.innerHTML = `${momentsHtml}<div class="anatomy-grid">
           <div class="anatomy-item"><div class="anatomy-k">Support</div><div class="anatomy-v">${a.support}</div></div>
           <div class="anatomy-item"><div class="anatomy-k">Marginals</div><div class="anatomy-v">${a.marginals}</div></div>
-          <div class="anatomy-item"><div class="anatomy-k">Exact Moments</div><div class="anatomy-v">${a.moments}</div></div>
+          <div class="anatomy-item"><div class="anatomy-k">Moments &amp; Existence</div><div class="anatomy-v">${a.moments}</div></div>
           <div class="anatomy-item"><div class="anatomy-k">Dependence &amp; Tail</div><div class="anatomy-v">${a.dependence}</div></div>
           <div class="anatomy-item"><div class="anatomy-k">Special / Limiting Cases</div><div class="anatomy-v">${a.limits}</div></div>
           <div class="anatomy-item"><div class="anatomy-k">Geometric Signature</div><div class="anatomy-v">${a.signature}</div></div>
-        </div>`;
+        </div>${effectsHtml}`;
       } else if (state.monoTab === 'wild') {
         box.innerHTML = `<div class="wild-grid">${plate.inTheWild.map(w => `<div class="wild-card"><h4>${w.title}</h4><p>${w.text}</p></div>`).join('')}</div>`;
       } else {
-        box.innerHTML = `<div class="lineage-box"><p style="margin:0">${plate.lineage}</p></div>`;
+        const refs = (plate.references || []).map(r => `<li>${r}</li>`).join('');
+        box.innerHTML = `<div class="lineage-box">
+          <p style="margin:0">${plate.lineage}</p>
+          ${refs ? `<div class="anatomy-k" style="margin-top:20px;margin-bottom:0;">Key References</div><ul class="ref-list">${refs}</ul>` : ''}
+        </div>`;
       }
       if (window.MathJax && window.MathJax.typesetPromise) MathJax.typesetPromise([box]).catch(() => {});
     }
@@ -2380,7 +3328,7 @@
       const id = side === 'A' ? state.duelA : state.duelB;
       const plate = getPlate(id), p = state.paramsById[id];
       const grid = computeGrid(plate, p, 44);
-      document.getElementById(`duelMetric${side}`).textContent = plate.depText(p);
+      document.getElementById(`duelMetric${side}`).innerHTML = plate.depHtml ? plate.depHtml(p) : plate.depText(p);
       document.getElementById(`duelDesc${side}`).textContent = plate.description.split('.')[0] + '.';
       document.getElementById(`duelApps${side}`).textContent = plate.applications.slice(0, 2).map(a => a.label).join(' · ');
 
@@ -2430,8 +3378,14 @@
       state.night = !state.night;
       document.body.classList.toggle('gallery-night', state.night);
       const icon = state.night ? '☀' : '☾';
+      const label = state.night ? 'Gallery Day' : 'Gallery Night';
+      const aria = state.night ? 'Toggle Gallery Day' : 'Toggle Gallery Night';
       document.getElementById('themeIcon').textContent = icon;
       document.getElementById('heroThemeIcon').textContent = icon;
+      document.getElementById('themeText').textContent = label;
+      document.getElementById('heroThemeText').textContent = label;
+      document.getElementById('themeToggle').setAttribute('aria-label', aria);
+      document.getElementById('heroThemeToggle').setAttribute('aria-label', aria);
       configureRenderer(heroRen); configureRenderer(studioRen); configureRenderer(duelRenA); configureRenderer(duelRenB);
       ensureSampleMesh(); syncSampleBuffer();
       if (state.view === 'hero') { buildHeroSculpture(); buildHeroFilmstrip(); }
@@ -2493,21 +3447,28 @@
       if (plate.clampParams) plate.clampParams(state.paramsById[plate.id]);
       buildStudioSliders(plate); clearSamples(); updateStudioGeometry();
     });
-    document.getElementById('sliceSlider').addEventListener('input', e => {
-      state.sliceFrac = parseFloat(e.target.value);
+    const refreshSlices = () => {
       if (sliceGroup) { studioScene.remove(sliceGroup); disposeGroup(sliceGroup); }
       sliceGroup = buildGlassSlice(state.gridCache); studioScene.add(sliceGroup);
       render2DLinked();
+    };
+    document.getElementById('sliceSlider').addEventListener('input', e => {
+      state.sliceFrac = parseFloat(e.target.value);
+      refreshSlices();
+    });
+    document.getElementById('sliceYSlider').addEventListener('input', e => {
+      state.sliceYFrac = parseFloat(e.target.value);
+      refreshSlices();
     });
     const risoBox = document.getElementById('risoBox');
     let scrubbing = false;
     const scrub = e => {
       const r = risoBox.getBoundingClientRect();
       state.sliceFrac = M.clamp((e.clientX - r.left) / r.width, 0, 1);
+      state.sliceYFrac = M.clamp(1 - (e.clientY - r.top) / r.height, 0, 1);
       document.getElementById('sliceSlider').value = String(state.sliceFrac);
-      if (sliceGroup) { studioScene.remove(sliceGroup); disposeGroup(sliceGroup); }
-      sliceGroup = buildGlassSlice(state.gridCache); studioScene.add(sliceGroup);
-      render2DLinked();
+      document.getElementById('sliceYSlider').value = String(state.sliceYFrac);
+      refreshSlices();
     };
     risoBox.addEventListener('pointerdown', e => { scrubbing = true; scrub(e); });
     window.addEventListener('pointermove', e => { if (scrubbing) scrub(e); });
